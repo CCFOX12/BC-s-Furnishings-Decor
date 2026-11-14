@@ -1,0 +1,29 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_paper": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{ "items": "minecraft:paper" }
+				]
+			}
+		},
+		"has_ink_sac": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{ "items": "minecraft:ink_sac" }
+				]
+			}
+		}
+	},
+	"requirements": [
+		["has_paper", "has_ink_sac"]
+	],
+	"rewards": {
+		"recipes": [
+			"bcs_furnishings:notice_paper"
+		]
+	}
+}

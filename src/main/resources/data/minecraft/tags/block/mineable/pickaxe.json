@@ -1,5 +1,7 @@
 {
   "values": [
-    "bcs_furnishings:head_generator"
+    "bcs_furnishings:head_generator",
+    "bcs_furnishings:gacha_machine",
+    "bcs_furnishings:player_statue"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "bcs_furnishings:block/gacha_machine" },
+    "facing=south": { "model": "bcs_furnishings:block/gacha_machine" },
+    "facing=west": { "model": "bcs_furnishings:block/gacha_machine" },
+    "facing=east": { "model": "bcs_furnishings:block/gacha_machine" }
+  }
+}

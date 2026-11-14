@@ -3,7 +3,8 @@
 	"package": "cc.fox.bcsfurnishings.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ArmorSlotMixin"
+		"ArmorSlotMixin",
+		"GrindstoneMenuMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

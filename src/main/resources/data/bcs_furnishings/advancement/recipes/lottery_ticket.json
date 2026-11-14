@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "minecraft:diamond" }
+        ]
+      }
+    },
+    "has_redstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "minecraft:redstone" }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["has_diamond", "has_redstone"]
+  ],
+  "rewards": {
+    "recipes": [
+      "bcs_furnishings:lottery_ticket"
+    ]
+  }
+}

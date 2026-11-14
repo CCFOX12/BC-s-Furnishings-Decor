@@ -2,7 +2,10 @@ package cc.fox.bcsfurnishings.client;
 
 import cc.fox.bcsfurnishings.client.doll.DollClientHooks;
 import cc.fox.bcsfurnishings.client.fashion.FashionClientHooks;
+import cc.fox.bcsfurnishings.client.gacha.GachaClientHooks;
 import cc.fox.bcsfurnishings.client.headgenerator.HeadGeneratorClient;
+import cc.fox.bcsfurnishings.client.notice.NoticeClientHooks;
+import cc.fox.bcsfurnishings.client.statue.PlayerStatueClientHooks;
 import net.fabricmc.api.ClientModInitializer;
 
 public class BcsFurnishingsClient implements ClientModInitializer {
@@ -11,5 +14,8 @@ public class BcsFurnishingsClient implements ClientModInitializer {
 		DollClientHooks.register();
 		FashionClientHooks.register();
 		HeadGeneratorClient.register();
+		GachaClientHooks.register();
+		PlayerStatueClientHooks.register();
+		NoticeClientHooks.register();
 	}
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "color=yellow": { "model": "bcs_furnishings:block/gacha_capsule" },
+    "color=red": { "model": "bcs_furnishings:block/gacha_capsule" },
+    "color=lime": { "model": "bcs_furnishings:block/gacha_capsule" },
+    "color=magenta": { "model": "bcs_furnishings:block/gacha_capsule" },
+    "color=blue": { "model": "bcs_furnishings:block/gacha_capsule" },
+    "color=cyan": { "model": "bcs_furnishings:block/gacha_capsule" }
+  }
+}
