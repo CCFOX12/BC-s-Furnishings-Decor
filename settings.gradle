@@ -1,3 +1,14 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
 def localProperties = new File(settingsDir, 'gradle.local.properties')
 if (localProperties.exists()) {
 	localProperties.withInputStream { stream ->
@@ -11,17 +22,6 @@ if (localProperties.exists()) {
 				System.setProperty(name, text)
 			}
 		}
-	}
-}
-
-pluginManagement {
-	repositories {
-		maven {
-			name = 'Fabric'
-			url = 'https://maven.fabricmc.net/'
-		}
-		mavenCentral()
-		gradlePluginPortal()
 	}
 }
 
