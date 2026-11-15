@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import java.util.List;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
@@ -13,6 +14,7 @@ public class NoticeReadScreen extends Screen {
 	private final String noticeTitle;
 	private final String body;
 	private final String author;
+	private List<FormattedCharSequence> bodyLines = List.of();
 
 	public NoticeReadScreen(@Nullable Integer entityId, String noticeTitle, String body, String author) {
 		super(Component.translatable("block.bcs_furnishings.notice_paper"));
@@ -27,6 +29,8 @@ public class NoticeReadScreen extends Screen {
 		if (this.entityId != null && this.minecraft != null && this.minecraft.getConnection() != null) {
 			ClientPlayNetworking.send(new ReadNoticePayload(this.entityId));
 		}
+		int inner = NoticePaperGui.TEX - NoticePaperGui.INSET * 2;
+		this.bodyLines = this.font.split(Component.literal(this.body), inner);
 	}
 
 	@Override
@@ -40,7 +44,6 @@ public class NoticeReadScreen extends Screen {
 		super.render(graphics, mouseX, mouseY, partialTick);
 		int left = NoticePaperGui.left(this.width);
 		int top = NoticePaperGui.top(this.height);
-		int inner = NoticePaperGui.TEX - NoticePaperGui.INSET * 2;
 		String heading = this.noticeTitle.isEmpty()
 				? this.title.getString()
 				: this.noticeTitle;
@@ -58,7 +61,7 @@ public class NoticeReadScreen extends Screen {
 			y += 14;
 		}
 		int maxY = top + 154;
-		for (FormattedCharSequence line : this.font.split(Component.literal(this.body), inner)) {
+		for (FormattedCharSequence line : this.bodyLines) {
 			if (y + 9 > maxY) {
 				break;
 			}

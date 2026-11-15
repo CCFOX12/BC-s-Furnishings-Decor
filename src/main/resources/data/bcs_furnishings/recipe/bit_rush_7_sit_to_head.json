@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:bit_rush_7_sit",
+  "result": {
+    "count": 1,
+    "id": "minecraft:player_head",
+    "components": {
+      "minecraft:profile": {
+        "name": "Bit_Rush_7"
+      }
+    }
+  }
+}

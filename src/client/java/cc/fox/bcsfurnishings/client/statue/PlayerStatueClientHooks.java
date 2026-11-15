@@ -1,7 +1,9 @@
 package cc.fox.bcsfurnishings.client.statue;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
+import cc.fox.bcsfurnishings.client.profile.ClientSkinCache;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlocks;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.server.packs.PackType;
@@ -12,10 +14,14 @@ public final class PlayerStatueClientHooks {
 	}
 
 	public static void register() {
+		ClientTickEvents.END_CLIENT_TICK.register(client -> PlayerStatueSkinCache.tick());
 		BlockEntityRenderers.register(PlayerStatueBlocks.BLOCK_ENTITY, context -> new PlayerStatueBlockRenderer<>());
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(
 				BcsFurnishings.id("statue_skins"),
-				(ResourceManagerReloadListener) manager -> PlayerStatueSkinCache.clear()
+				(ResourceManagerReloadListener) manager -> {
+					ClientSkinCache.reload();
+					PlayerStatueSkinCache.clear();
+				}
 		);
 	}
 }

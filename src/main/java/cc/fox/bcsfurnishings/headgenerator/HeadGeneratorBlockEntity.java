@@ -1,5 +1,6 @@
 package cc.fox.bcsfurnishings.headgenerator;
 
+import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +16,8 @@ import org.jspecify.annotations.Nullable;
 
 public class HeadGeneratorBlockEntity extends BlockEntity {
 	private String playerName = "";
+	private @Nullable GameProfile cachedProfile;
+	private boolean resolving;
 
 	public HeadGeneratorBlockEntity(BlockPos pos, BlockState state) {
 		super(HeadGeneratorBlocks.BLOCK_ENTITY, pos, state);
@@ -33,6 +36,7 @@ public class HeadGeneratorBlockEntity extends BlockEntity {
 			return;
 		}
 		this.playerName = trimmed;
+		this.cachedProfile = null;
 		this.setChanged();
 		if (this.level != null && !this.level.isClientSide()) {
 			this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
@@ -49,6 +53,28 @@ public class HeadGeneratorBlockEntity extends BlockEntity {
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 		this.playerName = input.getStringOr("PlayerName", "");
+		this.cachedProfile = null;
+		this.resolving = false;
+	}
+
+	boolean isResolving() {
+		return this.resolving;
+	}
+
+	void setResolving(boolean resolving) {
+		this.resolving = resolving;
+	}
+
+	@Nullable
+	GameProfile cachedProfileFor(String name) {
+		if (this.cachedProfile == null || !name.equalsIgnoreCase(this.cachedProfile.name())) {
+			return null;
+		}
+		return this.cachedProfile;
+	}
+
+	void cacheProfile(GameProfile profile) {
+		this.cachedProfile = profile;
 	}
 
 	@Override

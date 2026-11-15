@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/player_statue_slim",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "bcs_furnishings:unique_ring_book",
+  "category": "misc",
+  "ingredient_tag": "#minecraft:planks",
+  "enchantment": "bcs_furnishings:carpentry"
+}

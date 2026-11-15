@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.client.mixin;
 
 import cc.fox.bcsfurnishings.client.doll.DollClientData;
+import cc.fox.bcsfurnishings.client.fashion.FashionArmorVisibility;
 import cc.fox.bcsfurnishings.client.fashion.FashionSkinCache;
 import cc.fox.bcsfurnishings.doll.DollTags;
 import cc.fox.bcsfurnishings.fashion.FashionTags;
@@ -19,6 +20,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Player extract: hide vanilla head item when a doll/fashion is in the cosmetic
+ * head slot, then fill {@link DollClientData#HEAD_DOLL_STATE} for the head
+ * feature. Also applies fashion armor hide / skin overlay (still live while
+ * {@code FashionShipping.VISIBLE} is false so leftover stacks render).
+ * {@link cc.fox.bcsfurnishings.client.mixin.LivingEntityRendererMixin} runs
+ * first via {@code super} and already clears {@code headItem} for dolls.
+ */
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
 	@Inject(
@@ -34,7 +43,6 @@ public class AvatarRendererMixin {
 		}
 		ItemStack cosmetic = CosmeticArmor.getCosmeticArmor(entity, EquipmentSlot.HEAD);
 		if (cosmetic.is(DollTags.ITEMS)) {
-			state.setData(DollClientData.HEAD_DOLL, cosmetic.copy());
 			ItemStackRenderState dollState = new ItemStackRenderState();
 			minecraft.getItemModelResolver().updateForLiving(dollState, cosmetic, ItemDisplayContext.HEAD, entity);
 			state.setData(DollClientData.HEAD_DOLL_STATE, dollState);
@@ -44,6 +52,7 @@ public class AvatarRendererMixin {
 			state.headItem.clear();
 			state.wornHeadType = null;
 		}
+		FashionArmorVisibility.apply(entity, state);
 		FashionSkinCache.apply(entity, state);
 	}
 }

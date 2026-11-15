@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sit_doll": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "#bcs_furnishings:sit_dolls" }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["has_sit_doll"]
+  ],
+  "rewards": {
+    "recipes": [
+      "bcs_furnishings:aabo_duck_sit_to_head",
+      "bcs_furnishings:aabo_duck_sit_2_to_head",
+      "bcs_furnishings:aabo_duck_sit_nl_to_head",
+      "bcs_furnishings:adl_huoni_queen_sit_to_head",
+      "bcs_furnishings:alittle_bird_sit_to_head",
+      "bcs_furnishings:banana23333_sit_to_head",
+      "bcs_furnishings:bcs23_sit_to_head",
+      "bcs_furnishings:bit_rush_7_sit_to_head",
+      "bcs_furnishings:caffnic_sit_to_head",
+      "bcs_furnishings:chelsie_seven7_sit_to_head",
+      "bcs_furnishings:chenlin06_maid_sit_to_head",
+      "bcs_furnishings:chenlin06_sit_to_head",
+      "bcs_furnishings:chenmoamoa_cowboy_sit_to_head",
+      "bcs_furnishings:chenmoamoa_maid_sit_to_head",
+      "bcs_furnishings:chenmoamoa_nl_sit_to_head",
+      "bcs_furnishings:chenmoamoa_sit_to_head",
+      "bcs_furnishings:elevenyears11_sit_to_head",
+      "bcs_furnishings:grace060824_sit_to_head",
+      "bcs_furnishings:jing_lan10086_sit_to_head",
+      "bcs_furnishings:jingzhubamjiu_sit_to_head",
+      "bcs_furnishings:kagurachann_sit_to_head",
+      "bcs_furnishings:kuluservski_sit_to_head",
+      "bcs_furnishings:mewlamb_sit_to_head",
+      "bcs_furnishings:mumu___123_sit_to_head",
+      "bcs_furnishings:mur_mumu_sit_to_head",
+      "bcs_furnishings:ppp_sit_to_head",
+      "bcs_furnishings:sjs15612075998_sit_to_head",
+      "bcs_furnishings:sleeping_cloud_1_nl_sit_to_head",
+      "bcs_furnishings:topiseanotfound_sit_to_head",
+      "bcs_furnishings:wsogee_m_sit_to_head",
+      "bcs_furnishings:xlt__coin_dinosaur_sit_to_head",
+      "bcs_furnishings:xlt__coin_sit_to_head",
+      "bcs_furnishings:youhane23_sit_to_head",
+      "bcs_furnishings:youoii_yu_sit_to_head",
+      "bcs_furnishings:zebb520_sit_to_head"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "bcs_furnishings:player_statue_stonecutting",
+  "ingredient": "minecraft:player_head",
+  "result": {
+    "count": 1,
+    "id": "bcs_furnishings:player_statue_slim",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "block.bcs_furnishings.player_statue"
+      }
+    }
+  }
+}

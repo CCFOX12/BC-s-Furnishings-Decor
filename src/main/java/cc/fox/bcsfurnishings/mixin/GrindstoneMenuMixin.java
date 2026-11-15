@@ -10,12 +10,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/**
+ * One statue in a grindstone (other slot empty) strips dyes. Two statues or a
+ * statue plus anything else yields nothing, same as washing a banner.
+ */
 @Mixin(GrindstoneMenu.class)
 public class GrindstoneMenuMixin {
 	@Inject(method = "computeResult", at = @At("HEAD"), cancellable = true)
 	private void bcsfurnishings$washStatueDyes(ItemStack first, ItemStack second, CallbackInfoReturnable<ItemStack> cir) {
-		boolean firstStatue = first.is(PlayerStatueBlocks.ITEM);
-		boolean secondStatue = second.is(PlayerStatueBlocks.ITEM);
+		boolean firstStatue = PlayerStatueBlocks.isStatue(first);
+		boolean secondStatue = PlayerStatueBlocks.isStatue(second);
 		if (!firstStatue && !secondStatue) {
 			return;
 		}

@@ -1,0 +1,247 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.mob_bee_nectar_baby",
+        "texture_width": 32,
+        "texture_height": 32,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "left_wing",
+          "pivot": [
+            1,
+            4,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                4.25,
+                -1
+              ],
+              "size": [
+                3,
+                0,
+                3
+              ],
+              "pivot": [
+                2.5,
+                4.25,
+                0.5
+              ],
+              "rotation": [
+                0,
+                0,
+                -10
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    3,
+                    9
+                  ],
+                  "uv_size": [
+                    -3,
+                    3
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    6,
+                    12
+                  ],
+                  "uv_size": [
+                    -3,
+                    -3
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "torso",
+          "pivot": [
+            0,
+            2,
+            0.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                4,
+                5
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            3.3333,
+            -1.8567
+          ],
+          "cubes": [
+            {
+              "origin": [
+                1,
+                3,
+                -4.02
+              ],
+              "size": [
+                1,
+                2,
+                2
+              ],
+              "uv": [
+                6,
+                12
+              ]
+            },
+            {
+              "origin": [
+                -2,
+                3,
+                -4.05
+              ],
+              "size": [
+                1,
+                2,
+                2
+              ],
+              "uv": [
+                0,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "middle_legs",
+          "pivot": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "right_wing",
+          "pivot": [
+            -1,
+            4,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                4.25,
+                -1
+              ],
+              "size": [
+                3,
+                0,
+                3
+              ],
+              "pivot": [
+                -2.5,
+                4.25,
+                0.5
+              ],
+              "rotation": [
+                0,
+                0,
+                10
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    6,
+                    9
+                  ],
+                  "uv_size": [
+                    3,
+                    3
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    9,
+                    12
+                  ],
+                  "uv_size": [
+                    3,
+                    -3
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "stinger",
+          "pivot": [
+            0,
+            1.5,
+            3
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                1,
+                3
+              ],
+              "size": [
+                0,
+                1,
+                1
+              ],
+              "uv": [
+                13,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "name": "back_legs",
+          "pivot": [
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "name": "front_legs",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

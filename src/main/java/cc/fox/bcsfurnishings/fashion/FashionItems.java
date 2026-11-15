@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -29,6 +31,11 @@ public final class FashionItems {
 	}
 
 	public static void register() {
+		FashionAttachments.register();
+		PayloadTypeRegistry.playC2S().register(HideArmorPayload.TYPE, HideArmorPayload.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(HideArmorPayload.TYPE, (payload, context) ->
+				context.player().setAttached(FashionAttachments.HIDE_ARMOR, payload.hide()));
+
 		for (FashionEntry entry : FashionCatalog.ENTRIES) {
 			if (entry.kind() != FashionKind.TEXTURE) {
 				continue;
@@ -48,6 +55,9 @@ public final class FashionItems {
 			ITEMS.add(item);
 		}
 
+		if (!FashionShipping.VISIBLE) {
+			return;
+		}
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup.bcs_furnishings.fashion"))
 				.icon(() -> new ItemStack(ITEMS.getFirst()))

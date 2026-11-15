@@ -2,6 +2,7 @@ package cc.fox.bcsfurnishings.statue;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -18,11 +19,23 @@ public class PlayerStatueStonecuttingRecipe extends StonecutterRecipe {
 	@Override
 	public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
 		ItemStack out = super.assemble(input, registries);
-		ResolvableProfile profile = input.item().get(DataComponents.PROFILE);
+		out.remove(DataComponents.ITEM_NAME);
+		ItemStack in = input.item();
+		ResolvableProfile profile = in.get(DataComponents.PROFILE);
 		if (profile != null) {
 			out.set(DataComponents.PROFILE, profile);
 		}
-		out.set(PlayerStatueComponents.DYES, StatueDyes.NONE);
+		if (PlayerStatueBlocks.isStatue(in)) {
+			out.set(PlayerStatueComponents.DYES, in.getOrDefault(PlayerStatueComponents.DYES, StatueDyes.NONE));
+			out.set(PlayerStatueComponents.POSE, in.getOrDefault(PlayerStatueComponents.POSE, PlayerStatuePoses.DEFAULT));
+			Component customName = in.get(DataComponents.CUSTOM_NAME);
+			if (customName != null) {
+				out.set(DataComponents.CUSTOM_NAME, customName);
+			}
+		} else {
+			out.set(PlayerStatueComponents.DYES, StatueDyes.NONE);
+			out.set(PlayerStatueComponents.POSE, PlayerStatuePoses.DEFAULT);
+		}
 		return out;
 	}
 

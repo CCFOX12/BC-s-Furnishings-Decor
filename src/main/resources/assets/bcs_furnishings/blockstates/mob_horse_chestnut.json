@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_chestnut"
+    }
+  }
+}

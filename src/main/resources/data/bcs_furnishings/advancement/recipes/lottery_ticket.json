@@ -9,17 +9,17 @@
         ]
       }
     },
-    "has_redstone": {
+    "has_skull": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
-          { "items": "minecraft:redstone" }
+          { "items": "#minecraft:skulls" }
         ]
       }
     }
   },
   "requirements": [
-    ["has_diamond", "has_redstone"]
+    ["has_diamond", "has_skull"]
   ],
   "rewards": {
     "recipes": [

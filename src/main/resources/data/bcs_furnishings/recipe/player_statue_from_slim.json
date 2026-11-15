@@ -1,0 +1,8 @@
+{
+  "type": "bcs_furnishings:player_statue_stonecutting",
+  "ingredient": "bcs_furnishings:player_statue_slim",
+  "result": {
+    "count": 1,
+    "id": "bcs_furnishings:player_statue"
+  }
+}

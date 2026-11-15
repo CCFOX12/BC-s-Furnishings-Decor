@@ -1,5 +1,6 @@
 package cc.fox.bcsfurnishings.headgenerator;
 
+import cc.fox.bcsfurnishings.profile.PlayerProfiles;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
@@ -9,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
@@ -149,19 +151,49 @@ public class HeadGeneratorBlock extends HorizontalDirectionalBlock implements En
 			fail(level, pos);
 			return;
 		}
-		Optional<GameProfile> profile;
-		try {
-			profile = level.getServer().services().profileResolver().fetchByName(name);
-		} catch (RuntimeException exception) {
+		MinecraftServer server = level.getServer();
+		GameProfile online = PlayerProfiles.online(server, null, name);
+		if (online != null) {
+			blockEntity.cacheProfile(online);
+			spawnHead(level, state, pos, online);
+			return;
+		}
+		GameProfile cached = blockEntity.cachedProfileFor(name);
+		if (cached != null && PlayerProfiles.hasTextures(cached)) {
+			spawnHead(level, state, pos, cached);
+			return;
+		}
+		if (blockEntity.isResolving()) {
+			return;
+		}
+		blockEntity.setResolving(true);
+		PlayerProfiles.lookupByName(server, name, profile ->
+				finishLookup(level, state, pos, name, profile));
+	}
+
+	private static void finishLookup(
+			ServerLevel level,
+			BlockState state,
+			BlockPos pos,
+			String requestedName,
+			Optional<GameProfile> profile
+	) {
+		if (!(level.getBlockEntity(pos) instanceof HeadGeneratorBlockEntity blockEntity)) {
+			return;
+		}
+		blockEntity.setResolving(false);
+		if (profile.isEmpty() || !requestedName.equals(blockEntity.getPlayerName())) {
 			fail(level, pos);
 			return;
 		}
-		if (profile.isEmpty()) {
-			fail(level, pos);
-			return;
-		}
+		GameProfile resolved = profile.get();
+		blockEntity.cacheProfile(resolved);
+		spawnHead(level, state, pos, resolved);
+	}
+
+	private static void spawnHead(ServerLevel level, BlockState state, BlockPos pos, GameProfile profile) {
 		ItemStack head = new ItemStack(Items.PLAYER_HEAD);
-		head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile.get()));
+		head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile));
 		Direction facing = state.getValue(FACING);
 		Vec3 spawnAt = pos.getCenter().add(
 				facing.getStepX() * DISPENSE_OFFSET,

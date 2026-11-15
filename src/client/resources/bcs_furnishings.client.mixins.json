@@ -4,8 +4,12 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AvatarRendererMixin",
+		"CreativeInventoryFashionMixin",
 		"CustomFeatureRendererMixin",
+		"GeckoLibBuiltinCubeMixin",
+		"GeckoLibCubeNormalMixin",
 		"HumanoidArmorLayerMixin",
+		"InventoryScreenFashionMixin",
 		"LivingEntityRendererMixin"
 	],
 	"injectors": {

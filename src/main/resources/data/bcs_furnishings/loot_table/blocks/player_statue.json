@@ -20,7 +20,8 @@
               "include": [
                 "minecraft:profile",
                 "minecraft:custom_name",
-                "bcs_furnishings:statue_dyes"
+                "bcs_furnishings:statue_dyes",
+                "bcs_furnishings:statue_pose"
               ],
               "source": "block_entity"
             }

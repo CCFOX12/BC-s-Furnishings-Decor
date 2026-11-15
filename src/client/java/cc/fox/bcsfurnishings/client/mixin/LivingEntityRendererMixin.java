@@ -13,6 +13,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Vanilla would still draw the skull/item in the real head slot when a doll
+ * or fashion piece is worn as cosmetic head. Clear it for every living entity.
+ * Players also go through {@link AvatarRendererMixin} afterwards.
+ */
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRendererMixin {
 	@Inject(

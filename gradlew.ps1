@@ -1,15 +1,17 @@
 ﻿# 本仓库目录名含 &，cmd 版 gradlew.bat 会把路径截断。PowerShell 用这个脚本。
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$javaHome = $null
-$props = Join-Path $root 'gradle.properties'
-if (Test-Path -LiteralPath $props) {
-	Get-Content -LiteralPath $props | ForEach-Object {
-		if ($_ -match '^\s*org\.gradle\.java\.home=(.*)$') {
-			$javaHome = $Matches[1].Trim().Replace('\\', '\')
+function Read-GradleJavaHome([string]$file) {
+	if (-not (Test-Path -LiteralPath $file)) { return $null }
+	foreach ($line in Get-Content -LiteralPath $file) {
+		if ($line -match '^\s*org\.gradle\.java\.home=(.*)$') {
+			return $Matches[1].Trim().Replace('\\', '\')
 		}
 	}
+	return $null
 }
+$javaHome = Read-GradleJavaHome (Join-Path $root 'gradle.local.properties')
+if (-not $javaHome) { $javaHome = Read-GradleJavaHome (Join-Path $root 'gradle.properties') }
 if (-not $javaHome) { $javaHome = $env:JAVA_HOME }
 if (-not $javaHome) {
 	$java = Get-Command java.exe -ErrorAction Stop

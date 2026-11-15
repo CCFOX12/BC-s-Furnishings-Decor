@@ -5,12 +5,14 @@ import cc.fox.bcsfurnishings.client.fashion.FashionClientHooks;
 import cc.fox.bcsfurnishings.client.gacha.GachaClientHooks;
 import cc.fox.bcsfurnishings.client.headgenerator.HeadGeneratorClient;
 import cc.fox.bcsfurnishings.client.notice.NoticeClientHooks;
+import cc.fox.bcsfurnishings.client.profile.ClientSkinCache;
 import cc.fox.bcsfurnishings.client.statue.PlayerStatueClientHooks;
 import net.fabricmc.api.ClientModInitializer;
 
 public class BcsFurnishingsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		ClientSkinCache.register();
 		DollClientHooks.register();
 		FashionClientHooks.register();
 		HeadGeneratorClient.register();

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bcs_furnishings:item/dont_starve_wilson_set"
+  }
+}

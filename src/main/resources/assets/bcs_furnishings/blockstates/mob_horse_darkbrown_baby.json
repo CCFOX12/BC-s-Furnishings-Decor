@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_horse_darkbrown_baby"
+    }
+  }
+}

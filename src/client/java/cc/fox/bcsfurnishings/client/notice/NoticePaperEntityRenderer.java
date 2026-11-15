@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.client.notice;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
+import cc.fox.bcsfurnishings.client.ShaderPacks;
 import cc.fox.bcsfurnishings.notice.NoticePaperEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
@@ -34,6 +35,9 @@ public class NoticePaperEntityRenderer<R extends EntityRenderState & GeoRenderSt
 
 	@Override
 	public RenderType getRenderType(R renderState, Identifier texture) {
+		if (renderState.isInvisible) {
+			return renderState.appearsGlowing() ? RenderTypes.outline(texture) : null;
+		}
 		return RenderTypes.entityCutoutNoCull(texture);
 	}
 
@@ -53,7 +57,10 @@ public class NoticePaperEntityRenderer<R extends EntityRenderState & GeoRenderSt
 			@Nullable RenderType renderType) {
 		super.submitRenderTasks(renderPassInfo, renderTasks, renderType);
 		R state = renderPassInfo.renderState();
-		if (!state.appearsGlowing() || renderType == null) {
+		if (!state.appearsGlowing() || renderType == null || renderType.isOutline()) {
+			return;
+		}
+		if (ShaderPacks.shadowPass()) {
 			return;
 		}
 		int packedLight = renderPassInfo.packedLight();

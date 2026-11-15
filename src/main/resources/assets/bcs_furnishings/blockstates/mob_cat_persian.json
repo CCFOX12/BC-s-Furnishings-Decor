@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_persian"
+    }
+  }
+}

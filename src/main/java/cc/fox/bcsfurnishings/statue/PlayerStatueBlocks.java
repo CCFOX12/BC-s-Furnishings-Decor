@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
@@ -22,7 +23,9 @@ import net.minecraft.world.level.material.PushReaction;
 
 public final class PlayerStatueBlocks {
 	public static PlayerStatueBlock BLOCK;
+	public static PlayerStatueBlock SLIM;
 	public static PlayerStatueBlockItem ITEM;
+	public static PlayerStatueBlockItem SLIM_ITEM;
 	public static BlockEntityType<PlayerStatueBlockEntity> BLOCK_ENTITY;
 	public static RecipeSerializer<StonecutterRecipe> STONECUTTING;
 
@@ -32,8 +35,38 @@ public final class PlayerStatueBlocks {
 	public static void register() {
 		PlayerStatueComponents.register();
 
-		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, BcsFurnishings.id("player_statue"));
-		BLOCK = Registry.register(BuiltInRegistries.BLOCK, blockKey, new PlayerStatueBlock(
+		BLOCK = registerBlock("player_statue");
+		SLIM = registerBlock("player_statue_slim");
+		ITEM = registerItem("player_statue", BLOCK);
+		SLIM_ITEM = registerItem("player_statue_slim", SLIM);
+		BLOCK_ENTITY = Registry.register(
+				BuiltInRegistries.BLOCK_ENTITY_TYPE,
+				BcsFurnishings.id("player_statue"),
+				FabricBlockEntityTypeBuilder.create(PlayerStatueBlockEntity::new, BLOCK, SLIM).build()
+		);
+		STONECUTTING = Registry.register(
+				BuiltInRegistries.RECIPE_SERIALIZER,
+				BcsFurnishings.id("player_statue_stonecutting"),
+				new PlayerStatueStonecuttingRecipe.Serializer()
+		);
+
+		ItemGroupEvents.modifyEntriesEvent(HeadGeneratorBlocks.TAB_KEY).register(entries -> {
+			entries.accept(ITEM);
+			entries.accept(SLIM_ITEM);
+		});
+	}
+
+	public static boolean isStatue(ItemStack stack) {
+		return stack.getItem() instanceof PlayerStatueBlockItem;
+	}
+
+	public static boolean isSlim(Block block) {
+		return block == SLIM;
+	}
+
+	private static PlayerStatueBlock registerBlock(String path) {
+		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, BcsFurnishings.id(path));
+		return Registry.register(BuiltInRegistries.BLOCK, blockKey, new PlayerStatueBlock(
 				BlockBehaviour.Properties.of()
 						.setId(blockKey)
 						.mapColor(MapColor.STONE)
@@ -44,25 +77,17 @@ public final class PlayerStatueBlocks {
 						.isSuffocating((state, getter, pos) -> false)
 						.isViewBlocking((state, getter, pos) -> false)
 		));
-		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, BcsFurnishings.id("player_statue"));
-		ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new PlayerStatueBlockItem(BLOCK, new Item.Properties()
+	}
+
+	private static PlayerStatueBlockItem registerItem(String path, PlayerStatueBlock block) {
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, BcsFurnishings.id(path));
+		return Registry.register(BuiltInRegistries.ITEM, itemKey, new PlayerStatueBlockItem(block, new Item.Properties()
 				.setId(itemKey)
 				.useBlockDescriptionPrefix()
 				.stacksTo(1)
 				.component(PlayerStatueComponents.DYES, StatueDyes.NONE)
+				.component(PlayerStatueComponents.POSE, PlayerStatuePoses.DEFAULT)
 				.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.PROFILE, true))
 		));
-		BLOCK_ENTITY = Registry.register(
-				BuiltInRegistries.BLOCK_ENTITY_TYPE,
-				BcsFurnishings.id("player_statue"),
-				FabricBlockEntityTypeBuilder.create(PlayerStatueBlockEntity::new, BLOCK).build()
-		);
-		STONECUTTING = Registry.register(
-				BuiltInRegistries.RECIPE_SERIALIZER,
-				BcsFurnishings.id("player_statue_stonecutting"),
-				new PlayerStatueStonecuttingRecipe.Serializer()
-		);
-
-		ItemGroupEvents.modifyEntriesEvent(HeadGeneratorBlocks.TAB_KEY).register(entries -> entries.accept(ITEM));
 	}
 }

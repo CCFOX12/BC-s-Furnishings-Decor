@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/mob_cat_ragdoll",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

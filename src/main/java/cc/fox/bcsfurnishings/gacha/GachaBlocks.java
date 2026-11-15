@@ -112,12 +112,16 @@ public final class GachaBlocks {
 		});
 
 		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-			if (!source.isBuiltin() || !BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS.equals(key)) {
+			if (!source.isBuiltin()) {
+				return;
+			}
+			float chance = ticketChance(key);
+			if (chance <= 0.0F) {
 				return;
 			}
 			tableBuilder.withPool(LootPool.lootPool()
 					.setRolls(ConstantValue.exactly(1.0F))
-					.when(LootItemRandomChanceCondition.randomChance(0.25F))
+					.when(LootItemRandomChanceCondition.randomChance(chance))
 					.add(LootItem.lootTableItem(TICKET)));
 		});
 
@@ -132,6 +136,23 @@ public final class GachaBlocks {
 
 	private static BlockItemStateProperties colorState(GachaCapsuleColor color) {
 		return BlockItemStateProperties.EMPTY.with(GachaCapsuleBlock.COLOR, color);
+	}
+
+	private static float ticketChance(ResourceKey<?> key) {
+		if (BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS.equals(key)) {
+			return 0.25F;
+		}
+		if (BuiltInLootTables.FISHING_TREASURE.equals(key)) {
+			return 1.0F / 6.0F;
+		}
+		if (BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY.equals(key)
+				|| BuiltInLootTables.DESERT_WELL_ARCHAEOLOGY.equals(key)
+				|| BuiltInLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY.equals(key)
+				|| BuiltInLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY.equals(key)
+				|| BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE.equals(key)) {
+			return 1.0F / 12.0F;
+		}
+		return 0.0F;
 	}
 
 	private static ItemLore grayLore(String key) {

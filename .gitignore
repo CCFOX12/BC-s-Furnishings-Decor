@@ -1,4 +1,14 @@
+# Private / local
 已删除文件/
+模型工程文件/
+.cursor/
+.cursorignore
+memory/
+开发流程/
+.vscode/
+gradle.local.properties
+
+# Build
 build/
 .gradle/
 run/
@@ -7,18 +17,18 @@ out/
 classes/
 bin/
 *.class
+
+# IDE
 .idea/
 *.iml
 *.ipr
 *.iws
 .settings/
-.vscode/*
-!.vscode/settings.json
-!.vscode/launch.json
-!.vscode/tasks.json
 *.launch
 .classpath
 .project
+
+# OS / logs
 .DS_Store
 Thumbs.db
 logs/
@@ -29,4 +39,3 @@ replay_*.log
 *.hprof
 *.jfr
 session.lock
-.cursor/*.log

@@ -29,29 +29,38 @@ public final class DollCatalog {
 			entry("chenmoamoa", "chenmoamoa_nl_sit"),
 			entry("chenmoamoa", "chenmoamoa_sit"),
 			entry("Elevenyears11", "Elevenyears11_sit"),
+			entry("Grace060824", "Grace060824_sit"),
 			entry("jing_lan10086", "jing_lan10086_sit"),
 			entry("jingzhubamjiu", "jingzhubamjiu_sit"),
 			entry("kagurachann", "kagurachann_sit"),
 			entry("Kuluservski", "Kuluservski_sit"),
 			entry("Mewlamb", "Mewlamb_sit"),
 			entry("MuMU___123", "MuMU___123_sit"),
+			entry("Mur_MuMu", "Mur_MuMu_sit"),
 			entry("PPP", "PPP_sit"),
 			entry("sjs15612075998", "sjs15612075998_sit"),
 			entry("Sleeping_Cloud_1", "Sleeping_Cloud_1_nl_sit"),
+			entry("TopiseaNotFound", "TopiseaNotFound_Mewlamb_XLT__Coin_xd"),
 			entry("TopiseaNotFound", "TopiseaNotFound_sit"),
 			entry("TopiseaNotFound", "TopiseaNotFound_sp"),
 			entry("wSogee_M", "wSogee_M_Duck_sp"),
 			entry("wSogee_M", "wSogee_M_sit"),
 			entry("XLT__Coin", "XLT__Coin_dinosaur_sit"),
 			entry("XLT__Coin", "XLT__Coin_dinosaur_sp"),
+			entry("XLT__Coin", "XLT__Coin_PPP_xd"),
 			entry("XLT__Coin", "XLT__Coin_sit"),
 			entry("XLT__Coin", "XLT__Coin_sp"),
 			entry("YouHane23", "YouHane23_sit"),
+			entry("Youoii_yu", "Youoii_yu_sit"),
 			entry("Zebb520", "Zebb520_sit"),
 			entry("大拼图", "group_photo_xd")
 	);
 
 	private DollCatalog() {
+	}
+
+	public static boolean isSit(String id) {
+		return id.contains("_sit");
 	}
 
 	private static DollEntry entry(String folder, String stem) {

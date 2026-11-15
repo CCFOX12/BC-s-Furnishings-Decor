@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/mob_chicken_temperate_baby",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

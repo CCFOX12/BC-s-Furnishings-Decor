@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/mob_wolf_chestnut_angry",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

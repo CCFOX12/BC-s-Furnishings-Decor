@@ -8,16 +8,42 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 
 public final class PlayerStatueSkinComposer {
 	private static final int SKIN = 64;
+	private static final float ANDESITE_OPACITY = 0.2F;
+	private static final Identifier ANDESITE = Identifier.fromNamespaceAndPath("minecraft", "textures/block/andesite.png");
 
 	private PlayerStatueSkinComposer() {
 	}
 
 	public static NativeImage bake(ClientAsset.Texture body, StatueDyes dyes) {
-		NativeImage source = openBody(body);
+		return filter(openBody(body), dyes);
+	}
+
+	public static NativeImage bake(Identifier texture, StatueDyes dyes) {
+		NativeImage loaded = loadResource(texture);
+		if (loaded == null) {
+			loaded = loadDynamic(texture);
+		}
+		if (loaded == null) {
+			return null;
+		}
+		return filter(normalizeOwned(loaded), dyes);
+	}
+
+	private static @Nullable NativeImage loadDynamic(Identifier texture) {
+		if (Minecraft.getInstance().getTextureManager().getTexture(texture) instanceof DynamicTexture dynamic
+				&& dynamic.getPixels() != null) {
+			return copyImage(dynamic.getPixels());
+		}
+		return null;
+	}
+
+	private static NativeImage filter(NativeImage source, StatueDyes dyes) {
 		if (source == null) {
 			return null;
 		}
@@ -30,19 +56,57 @@ public final class PlayerStatueSkinComposer {
 				int pixel = source.getPixel(x, y);
 				int alpha = ARGB.alpha(pixel);
 				int red = ARGB.red(pixel);
-				int green = ARGB.green(pixel);
+				int greenChannel = ARGB.green(pixel);
 				int blue = ARGB.blue(pixel);
-				int luma = Math.clamp(Math.round(0.299F * red + 0.587F * green + 0.114F * blue), 0, 255);
+				int luma = Math.clamp(Math.round(0.299F * red + 0.587F * greenChannel + 0.114F * blue), 0, 255);
 				dest.setPixel(x, y, ARGB.color(
 						alpha,
 						dyes.red() ? red : luma,
-						dyes.yellow() ? green : luma,
+						dyes.green() ? greenChannel : luma,
 						dyes.blue() ? blue : luma
 				));
 			}
 		}
+		if (!dyes.any()) {
+			overlayAndesite(dest);
+		}
 		source.close();
 		return dest;
+	}
+
+	private static void overlayAndesite(NativeImage dest) {
+		NativeImage andesite = loadResource(ANDESITE);
+		if (andesite == null) {
+			BcsFurnishings.LOGGER.debug("Could not read andesite overlay {}", ANDESITE);
+			return;
+		}
+		int width = andesite.getWidth();
+		int height = andesite.getHeight();
+		if (width <= 0 || height <= 0) {
+			andesite.close();
+			return;
+		}
+		for (int y = 0; y < SKIN; y++) {
+			for (int x = 0; x < SKIN; x++) {
+				int pixel = dest.getPixel(x, y);
+				int alpha = ARGB.alpha(pixel);
+				if (alpha == 0) {
+					continue;
+				}
+				int stone = andesite.getPixel(x % width, y % height);
+				dest.setPixel(x, y, ARGB.color(
+						alpha,
+						blend(ARGB.red(pixel), ARGB.red(stone)),
+						blend(ARGB.green(pixel), ARGB.green(stone)),
+						blend(ARGB.blue(pixel), ARGB.blue(stone))
+				));
+			}
+		}
+		andesite.close();
+	}
+
+	private static int blend(int skin, int stone) {
+		return Math.clamp(Math.round(skin * (1.0F - ANDESITE_OPACITY) + stone * ANDESITE_OPACITY), 0, 255);
 	}
 
 	private static NativeImage openBody(ClientAsset.Texture body) {
@@ -58,7 +122,7 @@ public final class PlayerStatueSkinComposer {
 		return null;
 	}
 
-	private static NativeImage loadResource(net.minecraft.resources.Identifier id) {
+	private static NativeImage loadResource(Identifier id) {
 		try {
 			TextureContents contents = TextureContents.load(Minecraft.getInstance().getResourceManager(), id);
 			try {

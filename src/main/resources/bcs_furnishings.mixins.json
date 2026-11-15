@@ -3,8 +3,13 @@
 	"package": "cc.fox.bcsfurnishings.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AnvilMenuMixin",
 		"ArmorSlotMixin",
-		"GrindstoneMenuMixin"
+		"BlockStateBaseCraftFreezeMixin",
+		"GrindstoneMenuMixin",
+		"LevelCraftFreezeMixin",
+		"SkullBlockEntityAccessor",
+		"SkullBlockEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

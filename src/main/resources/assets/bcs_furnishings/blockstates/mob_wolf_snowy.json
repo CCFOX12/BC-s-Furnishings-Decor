@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_snowy"
+    }
+  }
+}

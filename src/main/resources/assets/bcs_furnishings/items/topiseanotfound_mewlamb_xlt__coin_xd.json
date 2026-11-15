@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/topiseanotfound_mewlamb_xlt__coin_xd",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

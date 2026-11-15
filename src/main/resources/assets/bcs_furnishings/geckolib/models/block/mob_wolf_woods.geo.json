@@ -1,0 +1,307 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.mob_wolf_woods",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "leg4",
+          "pivot": [
+            1.5,
+            4,
+            -4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0.5,
+                0,
+                -5
+              ],
+              "size": [
+                2,
+                8,
+                2
+              ],
+              "uv": [
+                0,
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg3",
+          "pivot": [
+            -1.5,
+            4,
+            -4
+          ],
+          "mirror": true,
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                0,
+                -5
+              ],
+              "size": [
+                2,
+                8,
+                2
+              ],
+              "uv": [
+                0,
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg2",
+          "pivot": [
+            1.5,
+            4,
+            7
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0.5,
+                0,
+                6
+              ],
+              "size": [
+                2,
+                8,
+                2
+              ],
+              "uv": [
+                0,
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg1",
+          "pivot": [
+            -1.5,
+            4,
+            7
+          ],
+          "mirror": true,
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                0,
+                6
+              ],
+              "size": [
+                2,
+                8,
+                2
+              ],
+              "uv": [
+                0,
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            7.5,
+            2
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                5,
+                1
+              ],
+              "size": [
+                6,
+                9,
+                6
+              ],
+              "pivot": [
+                0,
+                9.5,
+                4
+              ],
+              "rotation": [
+                90,
+                0,
+                0
+              ],
+              "uv": [
+                18,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "pivot": [
+            -1,
+            12,
+            8
+          ]
+        },
+        {
+          "name": "real_tail_export_copy",
+          "parent": "tail",
+          "pivot": [
+            -1,
+            12,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                4,
+                7
+              ],
+              "size": [
+                2,
+                8,
+                2
+              ],
+              "uv": [
+                9,
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "pivot": [
+            -1,
+            10.5,
+            -7
+          ]
+        },
+        {
+          "name": "real_head_export_copy",
+          "parent": "head",
+          "pivot": [
+            -1,
+            10.5,
+            -7
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                7.5,
+                -9
+              ],
+              "size": [
+                6,
+                6,
+                4
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                13.5,
+                -7
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                16,
+                14
+              ]
+            },
+            {
+              "origin": [
+                1,
+                13.5,
+                -7
+              ],
+              "size": [
+                2,
+                2,
+                1
+              ],
+              "uv": [
+                16,
+                14
+              ]
+            },
+            {
+              "origin": [
+                -1.5,
+                7.501,
+                -12
+              ],
+              "size": [
+                3,
+                3,
+                4
+              ],
+              "uv": [
+                0,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mane",
+          "pivot": [
+            0,
+            10,
+            -2.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                7,
+                -6
+              ],
+              "size": [
+                8,
+                6,
+                7
+              ],
+              "uv": [
+                21,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

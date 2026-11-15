@@ -1,5 +1,6 @@
 package cc.fox.bcsfurnishings.client.mixin;
 
+import cc.fox.bcsfurnishings.client.ShaderPacks;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -10,6 +11,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+/**
+ * Unread notice papers submit outline custom geometry. Without a shader pack,
+ * that buffer must go through {@code OutlineBufferSource} so
+ * {@code endOutlineBatch} actually flushes it this frame.
+ */
 @Mixin(CustomFeatureRenderer.class)
 public class CustomFeatureRendererMixin {
 	@Redirect(
@@ -23,7 +29,7 @@ public class CustomFeatureRendererMixin {
 			MultiBufferSource.BufferSource instance,
 			RenderType type
 	) {
-		if (type.isOutline()) {
+		if (type.isOutline() && !ShaderPacks.inUse()) {
 			OutlineBufferSource outline = Minecraft.getInstance().renderBuffers().outlineBufferSource();
 			outline.setColor(0xFFFFFFFF);
 			return outline.getBuffer(type);

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_axolotl_cyan"
+    }
+  }
+}

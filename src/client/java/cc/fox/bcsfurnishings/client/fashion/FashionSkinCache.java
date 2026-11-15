@@ -6,7 +6,9 @@ import cc.fox.bcsfurnishings.fashion.FashionEntry;
 import cc.fox.bcsfurnishings.fashion.FashionKind;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.apace100.cosmetic_armor.CosmeticArmor;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -21,18 +23,19 @@ import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 
 public final class FashionSkinCache {
-	private static final int MAX_ENTRIES = 48;
+	private static final int MAX_ENTRIES = 256;
 	private static final EquipmentSlot[] SLOT_ORDER = {
 			EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
 	};
 	private static long nextTextureId;
+	private static final List<CacheEntry> PENDING_CLOSE = new ArrayList<>();
 	private static final Map<String, CacheEntry> CACHE = new LinkedHashMap<>(64, 0.75F, true) {
 		@Override
 		protected boolean removeEldestEntry(Map.Entry<String, CacheEntry> eldest) {
 			if (size() <= MAX_ENTRIES) {
 				return false;
 			}
-			eldest.getValue().close();
+			PENDING_CLOSE.add(eldest.getValue());
 			return true;
 		}
 	};
@@ -69,11 +72,22 @@ public final class FashionSkinCache {
 		state.skin = cached.skin();
 	}
 
+	public static void tick() {
+		if (PENDING_CLOSE.isEmpty()) {
+			return;
+		}
+		for (CacheEntry entry : PENDING_CLOSE) {
+			entry.close();
+		}
+		PENDING_CLOSE.clear();
+	}
+
 	public static void clear() {
 		for (CacheEntry entry : CACHE.values()) {
 			entry.close();
 		}
 		CACHE.clear();
+		tick();
 		FashionSkinComposer.clearFashionImages();
 	}
 

@@ -8,7 +8,7 @@
   ],
   "key": {
     "D": "minecraft:diamond",
-    "R": "minecraft:redstone"
+    "R": "#minecraft:skulls"
   },
   "result": {
     "count": 1,

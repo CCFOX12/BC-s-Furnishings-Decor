@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_cow_temperate"
+    }
+  }
+}

@@ -81,6 +81,7 @@ dependencies {
 	modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-api:${project.cca_version}"
 
 	// 开发机验收：进 runClient / F5 的运行时，不写进玩家 depends
+	modCompileOnly "mezz.jei:jei-1.21.11-fabric:${project.jei_version}"
 	modRuntimeOnly "mezz.jei:jei-1.21.11-fabric:${project.jei_version}"
 	modRuntimeOnly "net.mezzdev.config:mezz_config-1.21.11-fabric:${project.mezz_config_version}"
 	modCompileOnly "maven.modrinth:jade:${project.jade_version}"
@@ -88,17 +89,23 @@ dependencies {
 	modRuntimeOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modRuntimeOnly "maven.modrinth:sodium:${project.sodium_version}"
 	modRuntimeOnly "maven.modrinth:iris:${project.iris_version}"
-	modRuntimeOnly files("libs/IMBlocker-6.2.2-fabric+1.21.9-1.21.11.jar")
+	def imblocker = file('libs/IMBlocker-6.2.2-fabric+1.21.9-1.21.11.jar')
+	if (imblocker.exists()) {
+		modRuntimeOnly files(imblocker)
+	}
 }
 
-// Loom 重映射不会把 Iris 的 JIJ 挂上 classpath，启用光影会 NoClassDefFoundError: PreprocessorListener
-def irisNativeJars = files(
-		"libs/iris-jars/jcpp-1.4.14.jar",
-		"libs/iris-jars/glsl-transformer-3.0.0-pre3.jar",
-		"libs/iris-jars/antlr4-runtime-4.13.1.jar"
-)
-sourceSets.main.runtimeClasspath += irisNativeJars
-sourceSets.client.runtimeClasspath += irisNativeJars
+// Loom remap does not put Iris nested jars on the classpath.
+def irisNativeJarFiles = [
+		file('libs/iris-jars/jcpp-1.4.14.jar'),
+		file('libs/iris-jars/glsl-transformer-3.0.0-pre3.jar'),
+		file('libs/iris-jars/antlr4-runtime-4.13.1.jar')
+].findAll { it.exists() }
+def irisNativeJars = files(irisNativeJarFiles)
+if (!irisNativeJarFiles.isEmpty()) {
+	sourceSets.main.runtimeClasspath += irisNativeJars
+	sourceSets.client.runtimeClasspath += irisNativeJars
+}
 
 def photonPack = file('libs/shaderpacks/photon_v1.4.zip')
 tasks.register('prepareClientTestAssets', Copy) {
@@ -109,7 +116,9 @@ tasks.register('prepareClientTestAssets', Copy) {
 
 tasks.named('runClient') {
 	dependsOn 'prepareClientTestAssets'
-	classpath.from irisNativeJars
+	if (!irisNativeJarFiles.isEmpty()) {
+		classpath.from irisNativeJars
+	}
 }
 
 processResources {

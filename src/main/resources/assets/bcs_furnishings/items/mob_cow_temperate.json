@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/mob_cow_temperate",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/mob_horse_creamy_baby",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

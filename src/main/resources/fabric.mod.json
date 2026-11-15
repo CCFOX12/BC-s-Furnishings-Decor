@@ -3,9 +3,13 @@
 	"id": "bcs_furnishings",
 	"version": "${version}",
 	"name": "BC's Furnishings & Decor",
-	"description": "Place small block dolls and wear cosmetic outfits. Furniture comes later.",
+	"description": "Place small block dolls. Furniture comes later.",
 	"authors": [
-		"leyang chen"
+		"BCS23",
+		"CCFOXCOM"
+	],
+	"contributors": [
+		"AaBo duck"
 	],
 	"contact": {
 		"sources": "https://github.com/CCFOX12/BC-s-Furnishings-Decor",
@@ -23,6 +27,9 @@
 		],
 		"jade": [
 			"cc.fox.bcsfurnishings.jade.BcsFurnishingsJadePlugin"
+		],
+		"jei_mod_plugin": [
+			"cc.fox.bcsfurnishings.client.jei.BcsFurnishingsJeiPlugin"
 		]
 	},
 	"mixins": [

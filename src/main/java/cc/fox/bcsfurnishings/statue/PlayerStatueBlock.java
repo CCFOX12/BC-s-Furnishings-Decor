@@ -201,7 +201,7 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 			Player player,
 			BlockHitResult hit
 	) {
-		return InteractionResult.PASS;
+		return cyclePose(state, level, pos, player);
 	}
 
 	@Override
@@ -216,7 +216,7 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 	) {
 		DyeChannel channel = DyeChannel.of(stack);
 		if (channel == null) {
-			return InteractionResult.PASS;
+			return cyclePose(state, level, pos, player);
 		}
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
@@ -238,6 +238,22 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 		return InteractionResult.SUCCESS;
 	}
 
+	private static InteractionResult cyclePose(BlockState state, Level level, BlockPos pos, Player player) {
+		if (player.isSpectator() || !player.isSecondaryUseActive()) {
+			return InteractionResult.PASS;
+		}
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+		PlayerStatueBlockEntity blockEntity = statueEntity(level, pos, state);
+		if (blockEntity == null) {
+			return InteractionResult.SUCCESS;
+		}
+		blockEntity.setPose(PlayerStatuePoses.next(blockEntity.getPose()));
+		level.playSound(null, pos, SoundEvents.ARMOR_STAND_HIT, SoundSource.BLOCKS, 0.5F, 1.0F);
+		return InteractionResult.SUCCESS;
+	}
+
 	public static BlockPos basePos(BlockPos pos, BlockState state) {
 		return state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
 	}
@@ -249,8 +265,12 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 		return null;
 	}
 
+	public boolean isSlim() {
+		return this == PlayerStatueBlocks.SLIM;
+	}
+
 	private static boolean isOtherHalf(BlockState self, BlockState neighbor) {
-		return neighbor.getBlock() instanceof PlayerStatueBlock
+		return neighbor.getBlock() == self.getBlock()
 				&& neighbor.getValue(HALF) != self.getValue(HALF);
 	}
 
@@ -273,15 +293,15 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 
 	private enum DyeChannel {
 		RED,
-		YELLOW,
+		GREEN,
 		BLUE;
 
 		static @Nullable DyeChannel of(ItemStack stack) {
 			if (stack.is(Items.RED_DYE)) {
 				return RED;
 			}
-			if (stack.is(Items.YELLOW_DYE)) {
-				return YELLOW;
+			if (stack.is(Items.GREEN_DYE)) {
+				return GREEN;
 			}
 			if (stack.is(Items.BLUE_DYE)) {
 				return BLUE;
@@ -292,7 +312,7 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 		boolean already(StatueDyes dyes) {
 			return switch (this) {
 				case RED -> dyes.red();
-				case YELLOW -> dyes.yellow();
+				case GREEN -> dyes.green();
 				case BLUE -> dyes.blue();
 			};
 		}
@@ -300,7 +320,7 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 		StatueDyes apply(StatueDyes dyes) {
 			return switch (this) {
 				case RED -> dyes.withRed();
-				case YELLOW -> dyes.withYellow();
+				case GREEN -> dyes.withGreen();
 				case BLUE -> dyes.withBlue();
 			};
 		}

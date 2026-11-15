@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "bcs_furnishings:topiseanotfound_mewlamb_xlt__coin_xd" }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "bcs_furnishings:blocks/topiseanotfound_mewlamb_xlt__coin_xd"
+}

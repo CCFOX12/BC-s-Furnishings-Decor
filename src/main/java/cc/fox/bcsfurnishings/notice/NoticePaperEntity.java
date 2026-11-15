@@ -1,9 +1,11 @@
 package cc.fox.bcsfurnishings.notice;
 
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,10 +50,13 @@ public class NoticePaperEntity extends HangingEntity implements GeoEntity {
 			SynchedEntityData.defineId(NoticePaperEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<String> DATA_READERS =
 			SynchedEntityData.defineId(NoticePaperEntity.class, EntityDataSerializers.STRING);
+	private static final Codec<Direction> FACING_CODEC = hangingFacingCodec();
+	private static final int MAX_READERS = 256;
 
 	public static Predicate<NoticePaperEntity> clientUnread = entity -> false;
 
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+	private @Nullable Set<UUID> readerCache;
 
 	public NoticePaperEntity(EntityType<NoticePaperEntity> type, Level level) {
 		super(type, level);
@@ -80,16 +85,21 @@ public class NoticePaperEntity extends HangingEntity implements GeoEntity {
 	}
 
 	public boolean hasRead(UUID uuid) {
-		return decodeReaders(this.entityData.get(DATA_READERS)).contains(uuid);
+		return this.readers().contains(uuid);
 	}
 
 	public void addReader(UUID uuid) {
-		List<UUID> readers = new ArrayList<>(decodeReaders(this.entityData.get(DATA_READERS)));
+		Set<UUID> readers = new LinkedHashSet<>(this.readers());
 		if (readers.contains(uuid)) {
 			return;
 		}
+		if (readers.size() >= MAX_READERS) {
+			UUID oldest = readers.iterator().next();
+			readers.remove(oldest);
+		}
 		readers.add(uuid);
 		this.entityData.set(DATA_READERS, encodeReaders(readers));
+		this.readerCache = readers;
 	}
 
 	public ItemStack toItem() {
@@ -111,18 +121,35 @@ public class NoticePaperEntity extends HangingEntity implements GeoEntity {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
+		output.store("Facing", FACING_CODEC, this.getDirection());
 		output.store("content", NoticeContent.CODEC, this.content());
-		output.store("readers", UUIDUtil.CODEC.listOf(), decodeReaders(this.entityData.get(DATA_READERS)));
+		output.store("readers", UUIDUtil.CODEC.listOf(), List.copyOf(this.readers()));
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
+		Direction facing = input.read("Facing", FACING_CODEC)
+				.orElseGet(() -> Direction.fromYRot(this.getYRot()));
+		if (!facing.getAxis().isHorizontal()) {
+			facing = Direction.SOUTH;
+		}
+		this.setDirection(facing);
 		input.read("content", NoticeContent.CODEC).ifPresent(this::setContent);
-		this.entityData.set(
-				DATA_READERS,
-				encodeReaders(input.read("readers", UUIDUtil.CODEC.listOf()).orElse(List.of()))
-		);
+		List<UUID> loaded = input.read("readers", UUIDUtil.CODEC.listOf()).orElse(List.of());
+		if (loaded.size() > MAX_READERS) {
+			loaded = loaded.subList(loaded.size() - MAX_READERS, loaded.size());
+		}
+		this.entityData.set(DATA_READERS, encodeReaders(loaded));
+		this.readerCache = null;
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+		super.onSyncedDataUpdated(accessor);
+		if (DATA_READERS.equals(accessor)) {
+			this.readerCache = null;
+		}
 	}
 
 	@Override
@@ -214,26 +241,40 @@ public class NoticePaperEntity extends HangingEntity implements GeoEntity {
 		return this.geoCache;
 	}
 
-	private static String encodeReaders(List<UUID> readers) {
-		if (readers.isEmpty()) {
-			return "";
+	private Set<UUID> readers() {
+		if (this.readerCache == null) {
+			this.readerCache = decodeReaders(this.entityData.get(DATA_READERS));
 		}
+		return this.readerCache;
+	}
+
+	private static String encodeReaders(Iterable<UUID> readers) {
 		StringBuilder builder = new StringBuilder();
-		for (int i = 0; i < readers.size(); i++) {
-			if (i > 0) {
+		boolean first = true;
+		for (UUID reader : readers) {
+			if (!first) {
 				builder.append(',');
 			}
-			builder.append(readers.get(i));
+			first = false;
+			builder.append(reader);
 		}
 		return builder.toString();
 	}
 
-	private static List<UUID> decodeReaders(String raw) {
+	@SuppressWarnings("deprecation")
+	private static Codec<Direction> hangingFacingCodec() {
+		return Direction.LEGACY_ID_CODEC;
+	}
+
+	private static Set<UUID> decodeReaders(String raw) {
 		if (raw == null || raw.isEmpty()) {
-			return List.of();
+			return new LinkedHashSet<>();
 		}
-		List<UUID> readers = new ArrayList<>();
+		Set<UUID> readers = new LinkedHashSet<>();
 		for (String part : raw.split(",")) {
+			if (readers.size() >= MAX_READERS) {
+				break;
+			}
 			try {
 				readers.add(UUID.fromString(part));
 			} catch (IllegalArgumentException ignored) {

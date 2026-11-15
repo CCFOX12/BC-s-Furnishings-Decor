@@ -22,6 +22,13 @@ public final class PlayerStatueTooltips {
 		return Component.literal(playerName(profile)).withStyle(ChatFormatting.GRAY);
 	}
 
+	public static Component armsLine(boolean slim) {
+		return Component.translatable(slim
+						? "tooltip.bcs_furnishings.player_statue.slim_arms"
+						: "tooltip.bcs_furnishings.player_statue.wide_arms")
+				.withStyle(ChatFormatting.GRAY);
+	}
+
 	public static Component dyeLine(StatueDyes dyes) {
 		return Component.translatable(dyes.dyeLineKey()).withStyle(ChatFormatting.GRAY);
 	}
@@ -31,13 +38,20 @@ public final class PlayerStatueTooltips {
 	}
 
 	public static void appendItem(ItemStack stack, Consumer<Component> tooltip) {
-		tooltip.accept(nameLine(stack.get(DataComponents.PROFILE)));
+		ResolvableProfile profile = stack.get(DataComponents.PROFILE);
+		if (profile != null) {
+			tooltip.accept(nameLine(profile));
+			tooltip.accept(armsLine(stack.getItem() instanceof PlayerStatueBlockItem item && item.isSlim()));
+		}
 		tooltip.accept(dyeLine(stack.getOrDefault(PlayerStatueComponents.DYES, StatueDyes.NONE)));
 		tooltip.accept(experimentalLine());
 	}
 
-	public static void appendJade(ResolvableProfile profile, StatueDyes dyes, Consumer<Component> tooltip) {
-		tooltip.accept(nameLine(profile));
+	public static void appendJade(ResolvableProfile profile, StatueDyes dyes, boolean slim, Consumer<Component> tooltip) {
+		if (profile != null) {
+			tooltip.accept(nameLine(profile));
+			tooltip.accept(armsLine(slim));
+		}
 		tooltip.accept(dyeLine(dyes));
 	}
 }

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_bee_angry"
+    }
+  }
+}

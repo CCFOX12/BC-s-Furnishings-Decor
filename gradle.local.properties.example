@@ -1,0 +1,4 @@
+# Copy this file to gradle.local.properties (gitignored).
+# Loom 1.19 needs JDK 25 to run Gradle. The mod still compiles to Java 21.
+org.gradle.java.home=C:\\Program Files\\Java\\jdk-25.0.2
+org.gradle.java.installations.paths=C:\\Program Files\\Java\\jdk-21.0.12

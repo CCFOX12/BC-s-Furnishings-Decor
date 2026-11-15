@@ -2,10 +2,13 @@ package cc.fox.bcsfurnishings;
 
 import cc.fox.bcsfurnishings.doll.DollBlocks;
 import cc.fox.bcsfurnishings.fashion.FashionItems;
+import cc.fox.bcsfurnishings.fashion.FashionShipping;
 import cc.fox.bcsfurnishings.gacha.GachaBlocks;
 import cc.fox.bcsfurnishings.headgenerator.HeadGeneratorBlocks;
 import cc.fox.bcsfurnishings.recipe.DollIngredients;
+import cc.fox.bcsfurnishings.craft.CraftEnchantments;
 import cc.fox.bcsfurnishings.notice.NoticeBlocks;
+import cc.fox.bcsfurnishings.profile.PlayerProfiles;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlocks;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -25,8 +28,11 @@ public class BcsFurnishings implements ModInitializer {
 		GachaBlocks.register();
 		PlayerStatueBlocks.register();
 		NoticeBlocks.register();
-		LOGGER.info("BC's Furnishings & Decor loaded {} dolls, {} fashion items",
-				DollBlocks.items().size(), FashionItems.items().size());
+		CraftEnchantments.register();
+		PlayerProfiles.register();
+		LOGGER.info("BC's Furnishings & Decor loaded {} dolls, {} fashion items (player-facing {})",
+				DollBlocks.items().size(), FashionItems.items().size(),
+				FashionShipping.VISIBLE ? "on" : "hidden");
 	}
 
 	public static Identifier id(String path) {

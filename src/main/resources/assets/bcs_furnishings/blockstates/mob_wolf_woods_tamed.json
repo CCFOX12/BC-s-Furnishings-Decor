@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_wolf_woods_tamed"
+    }
+  }
+}

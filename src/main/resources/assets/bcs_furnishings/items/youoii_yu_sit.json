@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/youoii_yu_sit",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

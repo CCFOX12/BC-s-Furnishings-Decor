@@ -38,7 +38,10 @@ public final class DollBlocks {
 
 	public static void register() {
 		List<Block> registeredBlocks = new ArrayList<>();
-		for (DollEntry entry : DollCatalog.ENTRIES) {
+		List<DollEntry> all = new ArrayList<>();
+		all.addAll(DollCatalog.ENTRIES);
+		all.addAll(ExtractedDollCatalog.ENTRIES);
+		for (DollEntry entry : all) {
 			ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, entry.identifier());
 			boolean glowLamp = DollBlock.GLOW_LAMP_ID.equals(entry.id());
 			int litLight = glowLamp ? DollBlock.GLOW_LAMP_LIGHT : 0;

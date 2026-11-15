@@ -3,6 +3,11 @@
   "ingredient": "minecraft:player_head",
   "result": {
     "count": 1,
-    "id": "bcs_furnishings:player_statue"
+    "id": "bcs_furnishings:player_statue",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "block.bcs_furnishings.player_statue"
+      }
+    }
   }
 }

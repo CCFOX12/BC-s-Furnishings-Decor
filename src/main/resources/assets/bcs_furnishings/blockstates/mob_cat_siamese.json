@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_siamese"
+    }
+  }
+}

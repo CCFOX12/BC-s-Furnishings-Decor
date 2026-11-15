@@ -6,8 +6,8 @@ import cc.fox.bcsfurnishings.notice.NoticeContent;
 import cc.fox.bcsfurnishings.notice.NoticePaperEntity;
 import cc.fox.bcsfurnishings.notice.OpenNoticeReadPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +17,7 @@ public final class NoticeClientHooks {
 	}
 
 	public static void register() {
-		EntityRendererRegistry.register(NoticeBlocks.ENTITY, NoticePaperEntityRenderer::new);
+		EntityRenderers.register(NoticeBlocks.ENTITY, NoticePaperEntityRenderer::new);
 		NoticePaperEntity.clientUnread = entity -> {
 			Player player = Minecraft.getInstance().player;
 			return player == null || !entity.hasRead(player.getUUID());

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "bcs_furnishings:player_statue_slim",
+          "properties": { "half": "lower" }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "minecraft:profile",
+                "minecraft:custom_name",
+                "bcs_furnishings:statue_dyes",
+                "bcs_furnishings:statue_pose"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "bcs_furnishings:player_statue_slim"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "bcs_furnishings:blocks/player_statue_slim"
+}

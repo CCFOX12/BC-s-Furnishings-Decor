@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/mob_cat_british_shorthair"
+    }
+  }
+}
