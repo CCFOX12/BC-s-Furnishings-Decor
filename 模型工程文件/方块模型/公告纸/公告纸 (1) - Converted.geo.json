@@ -1,0 +1,49 @@
+{
+	"format_version": "1.21.110",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.公告纸 (1) - Converted",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "group",
+					"pivot": [0, 6.16747, 7.32],
+					"cubes": [
+						{
+							"origin": [-6, 5, 7.945],
+							"size": [12, 9, 0],
+							"uv": {
+								"north": {"uv": [0, 0], "uv_size": [12, 9]},
+								"east": {"uv": [0, 0], "uv_size": [0, 9]},
+								"south": {"uv": [0, 9], "uv_size": [12, 9]},
+								"west": {"uv": [0, 0], "uv_size": [0, 9]},
+								"up": {"uv": [12, 0], "uv_size": [-12, 0]},
+								"down": {"uv": [12, 0], "uv_size": [-12, 0]}
+							}
+						},
+						{
+							"origin": [-6, 0.46891, 8.445],
+							"size": [12, 5, 0],
+							"pivot": [0, 6.16747, 7.32],
+							"rotation": [-30, 0, 0],
+							"uv": {
+								"north": {"uv": [12, 0], "uv_size": [12, 5]},
+								"east": {"uv": [0, 0], "uv_size": [0, 5]},
+								"south": {"uv": [12, 5], "uv_size": [12, 5]},
+								"west": {"uv": [0, 0], "uv_size": [0, 5]},
+								"up": {"uv": [12, 0], "uv_size": [-12, 0]},
+								"down": {"uv": [12, 0], "uv_size": [-12, 0]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,21 @@
+BC's Furnishings & Decor 1.0.0（第一个正式版）
+给摸鱼镇 Fabric 基底用：摸鱼镇fabric
+
+把本文件夹里的 jar 全部丢进那个实例的 mods。
+基底里已经有的不要再拷一遍：
+
+- Fabric API 0.141.6+1.21.11
+- JEI、玉、Mod Menu（可选，基底已有）
+
+本包只有基底没有的必装：
+
+1. bcs-furnishings-decor-1.0.0+1.21.11.jar
+2. geckolib-fabric-1.21.11-5.4.5.jar
+3. trinkets-updated-3.11.0-beta.2+1.21.11.jar（游戏内 id 仍是 trinkets，1.21.11 线是 beta）
+4. cosmetic-armor-updated-1.7.0.jar
+5. cardinal-components-base-7.3.2.jar
+6. cardinal-components-entity-7.3.2.jar
+
+Trinkets 自己还嵌了 CCA 7.3.0。外面这两份 7.3.2 会盖过嵌套版，和开发机一致。
+
+游戏版本 Minecraft 1.21.11，Fabric Loader 0.19.5，Java 21。

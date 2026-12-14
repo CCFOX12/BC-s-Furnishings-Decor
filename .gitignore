@@ -1,24 +1,17 @@
-# Private / local
-已删除文件/
-模型工程文件/
-.cursor/
-.cursorignore
-memory/
-开发流程/
-.vscode/
+# Machine-specific
 gradle.local.properties
+已删除文件/
 
-# Build
+# Build / run
 build/
 .gradle/
 run/
-libs/
 out/
 classes/
 bin/
 *.class
 
-# IDE
+# IDE junk
 .idea/
 *.iml
 *.ipr

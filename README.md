@@ -12,6 +12,8 @@
 
 小型方块玩偶，再加一点家用小物件。Minecraft **1.21.11**，Fabric。家具以后再做。
 
+换电脑、搭开发环境看仓库根目录 [交接.md](交接.md)。
+
 模组 id：`bcs_furnishings` · 当前版本：**1.0.2+1.21.11**
 
 作者 BCS23、CCFOXCOM。模型 AaBo duck。

@@ -1,0 +1,31 @@
+---
+description: 本模组的版本、定位和入口，下一轮对话直接按这个开工
+alwaysApply: true
+---
+
+# BC's Furnishings & Decor
+
+独立 Fabric 内容模组，和工作区里其它文件夹无关。先读 `开发流程/README.md`、`开发流程/一期冻结.md`、`开发流程/10-立项与版本节奏.md` 和 `memory/`。
+
+**铁律：** 不准真实删除。用户说删也是挪到 `已删除文件/`。细则：`no-real-delete.mdc`。
+
+## 版本（钉死）
+
+- Minecraft **1.21.11**
+- Fabric Loader **0.19.5**（口语里的 Fabric 0.19.5）
+- Fabric API **0.141.6+1.21.11**
+- Java **21**（1.21.x，不是 26.x 的 Java 25）
+- 仍走 Loom 重映射；不要按 26.x 无混淆官方名写代码
+
+## 一期口径（1.0.2 已冻结，不要扩）
+
+- 卖：可摆小型方块玩偶。家用原版方块。家具后做。时装代码还在，**不对玩家开放**（创造栏/JEI/扭蛋都藏）。
+- 玩偶：纯方块，四向朝向（发射器），戴 Cosmetic Armor 外观头槽。GeckoLib `.geo.json`。
+- 时装：外观四槽，真护甲保留。这版不进玩家侧。打开走 `开发流程/10`–`13`。玩偶头槽仍要 Trinkets Updated + Cosmetic Armor Updated + CCA。
+- JEI / 玉不是必装，装了信息必须正确。
+- 现有模型在 `模型工程文件/`。一期名单以 `开发流程/01` 为准。二期时装确认以 `开发流程/11` 为准。
+
+## 工程
+
+- Fabric 工程已经在本文件夹。模组 id `bcs_furnishings`，包名 `cc.fox.bcsfurnishings`。
+- 启动：Cursor 里 **F5**（Minecraft Client），或 `.\gradlew.ps1 runClient`。细节见 `memory/开发环境.md`。
