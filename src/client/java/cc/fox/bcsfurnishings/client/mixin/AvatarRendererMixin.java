@@ -3,8 +3,10 @@ package cc.fox.bcsfurnishings.client.mixin;
 import cc.fox.bcsfurnishings.client.doll.DollClientData;
 import cc.fox.bcsfurnishings.client.fashion.FashionArmorVisibility;
 import cc.fox.bcsfurnishings.client.fashion.FashionSkinCache;
+import cc.fox.bcsfurnishings.client.head.BallClientData;
 import cc.fox.bcsfurnishings.doll.DollTags;
 import cc.fox.bcsfurnishings.fashion.FashionTags;
+import cc.fox.bcsfurnishings.head.BallTags;
 import io.github.apace100.cosmetic_armor.CosmeticArmor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -42,15 +44,34 @@ public class AvatarRendererMixin {
 			state.setData(DollClientData.HIDE_HEAD_DOLL, Boolean.TRUE);
 		}
 		ItemStack cosmetic = CosmeticArmor.getCosmeticArmor(entity, EquipmentSlot.HEAD);
+		ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
 		if (cosmetic.is(DollTags.ITEMS)) {
 			ItemStackRenderState dollState = new ItemStackRenderState();
 			minecraft.getItemModelResolver().updateForLiving(dollState, cosmetic, ItemDisplayContext.HEAD, entity);
 			state.setData(DollClientData.HEAD_DOLL_STATE, dollState);
+			state.setData(BallClientData.HEAD_BALL_STATE, null);
+			state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
 			state.headItem.clear();
 			state.wornHeadType = null;
 		} else if (cosmetic.is(FashionTags.ITEMS)) {
+			state.setData(BallClientData.HEAD_BALL_STATE, null);
+			state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
 			state.headItem.clear();
 			state.wornHeadType = null;
+		} else {
+			boolean cosmeticBall = cosmetic.is(BallTags.ITEMS);
+			ItemStack ball = cosmeticBall ? cosmetic : (helmet.is(BallTags.ITEMS) ? helmet : ItemStack.EMPTY);
+			if (!ball.isEmpty()) {
+				ItemStackRenderState ballState = new ItemStackRenderState();
+				minecraft.getItemModelResolver().updateForLiving(ballState, ball, ItemDisplayContext.HEAD, entity);
+				state.setData(BallClientData.HEAD_BALL_STATE, ballState);
+				state.setData(BallClientData.SIT_ON_CROWN, cosmeticBall);
+				state.headItem.clear();
+				state.wornHeadType = null;
+			} else {
+				state.setData(BallClientData.HEAD_BALL_STATE, null);
+				state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
+			}
 		}
 		FashionArmorVisibility.apply(entity, state);
 		FashionSkinCache.apply(entity, state);

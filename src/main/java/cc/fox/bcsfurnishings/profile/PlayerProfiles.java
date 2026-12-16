@@ -1,5 +1,6 @@
 package cc.fox.bcsfurnishings.profile;
 
+import cc.fox.bcsfurnishings.head.BallHeads;
 import cc.fox.bcsfurnishings.mixin.SkullBlockEntityAccessor;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlockEntity;
 import com.mojang.authlib.GameProfile;
@@ -48,7 +49,10 @@ public final class PlayerProfiles {
 		PayloadTypeRegistry.playS2C().register(CachedSkinPayload.TYPE, CachedSkinPayload.STREAM_CODEC);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			PlayerSkinStore.bind(server);
-			Util.backgroundExecutor().execute(() -> PlayerSkinStore.preloadWhitelist(server));
+			Util.backgroundExecutor().execute(() -> {
+				PlayerSkinStore.preloadWhitelist(server);
+				PlayerSkinStore.preloadNames(server, BallHeads.playerNames());
+			});
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PlayerSkinStore.unbind());
 		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, world) ->

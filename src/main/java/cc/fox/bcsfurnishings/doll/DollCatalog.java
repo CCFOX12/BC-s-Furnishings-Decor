@@ -60,7 +60,7 @@ public final class DollCatalog {
 	}
 
 	public static boolean isSit(String id) {
-		return id.contains("_sit");
+		return id.contains("_sit") && !id.contains("_stayball");
 	}
 
 	private static DollEntry entry(String folder, String stem) {

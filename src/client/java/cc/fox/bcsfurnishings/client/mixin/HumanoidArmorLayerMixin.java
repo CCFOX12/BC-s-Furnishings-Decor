@@ -2,6 +2,7 @@ package cc.fox.bcsfurnishings.client.mixin;
 
 import cc.fox.bcsfurnishings.client.fashion.FashionArmorVisibility;
 import cc.fox.bcsfurnishings.fashion.FashionTags;
+import cc.fox.bcsfurnishings.head.BallTags;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -28,7 +29,7 @@ public class HumanoidArmorLayerMixin {
 	private static void bcsfurnishings$skipFashionArmor(
 			ItemStack stack, EquipmentSlot slot, CallbackInfoReturnable<Boolean> cir
 	) {
-		if (stack.is(FashionTags.ITEMS)) {
+		if (stack.is(FashionTags.ITEMS) || stack.is(BallTags.ITEMS)) {
 			cir.setReturnValue(false);
 		}
 	}

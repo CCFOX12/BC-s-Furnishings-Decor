@@ -1,0 +1,8 @@
+{
+  "comparator_output": 12,
+  "description": {
+    "translate": "jukebox_song.bcs_furnishings.silent_night"
+  },
+  "length_in_seconds": 171.023220,
+  "sound_event": "bcs_furnishings:music_disc.silent_night"
+}

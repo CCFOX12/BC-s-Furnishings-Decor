@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.recipe;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
+import cc.fox.bcsfurnishings.head.BallHeadItem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -25,7 +26,7 @@ public record PlayerNamedHeadIngredient(String name) implements CustomIngredient
 
 	@Override
 	public boolean test(ItemStack stack) {
-		if (!stack.is(Items.PLAYER_HEAD)) {
+		if (!stack.is(Items.PLAYER_HEAD) && !(stack.getItem() instanceof BallHeadItem)) {
 			return false;
 		}
 		ResolvableProfile profile = stack.get(DataComponents.PROFILE);

@@ -3,6 +3,9 @@ package cc.fox.bcsfurnishings;
 import cc.fox.bcsfurnishings.doll.DollBlocks;
 import cc.fox.bcsfurnishings.fashion.FashionItems;
 import cc.fox.bcsfurnishings.fashion.FashionShipping;
+import cc.fox.bcsfurnishings.dance.DanceSync;
+import cc.fox.bcsfurnishings.dance.JingleBellRockDisc;
+import cc.fox.bcsfurnishings.head.BallHeads;
 import cc.fox.bcsfurnishings.gacha.GachaBlocks;
 import cc.fox.bcsfurnishings.headgenerator.HeadGeneratorBlocks;
 import cc.fox.bcsfurnishings.recipe.DollIngredients;
@@ -23,6 +26,9 @@ public class BcsFurnishings implements ModInitializer {
 	public void onInitialize() {
 		DollIngredients.register();
 		DollBlocks.register();
+		BallHeads.register();
+		JingleBellRockDisc.register();
+		DanceSync.register();
 		FashionItems.register();
 		HeadGeneratorBlocks.register();
 		GachaBlocks.register();
@@ -30,8 +36,8 @@ public class BcsFurnishings implements ModInitializer {
 		NoticeBlocks.register();
 		CraftEnchantments.register();
 		PlayerProfiles.register();
-		LOGGER.info("BC's Furnishings & Decor loaded {} dolls, {} fashion items (player-facing {})",
-				DollBlocks.items().size(), FashionItems.items().size(),
+		LOGGER.info("BC's Furnishings & Decor loaded {} dolls, {} ball heads, {} fashion items (player-facing {})",
+				DollBlocks.items().size(), BallHeads.items().size(), FashionItems.items().size(),
 				FashionShipping.VISIBLE ? "on" : "hidden");
 	}
 

@@ -82,7 +82,7 @@ public final class DollBlocks {
 		);
 
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, FabricItemGroup.builder()
-				.title(Component.translatable("itemGroup.bcs_furnishings.dolls"))
+				.title(Component.translatable("itemGroup.bcs_furnishings.dolls_phase_1"))
 				.icon(() -> new ItemStack(ITEMS.getFirst()))
 				.displayItems((parameters, output) -> {
 					for (DollBlockItem item : ITEMS) {

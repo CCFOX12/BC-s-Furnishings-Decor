@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ball_head": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "#bcs_furnishings:ball_heads" }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["has_ball_head"]
+  ],
+  "rewards": {
+    "recipes": [
+      "bcs_furnishings:player_statue_from_ball",
+      "bcs_furnishings:player_statue_slim_from_ball"
+    ]
+  }
+}

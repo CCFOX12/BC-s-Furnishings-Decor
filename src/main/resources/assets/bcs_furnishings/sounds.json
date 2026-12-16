@@ -1,0 +1,26 @@
+{
+  "music_disc.jingle_bell_rock": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/jingle_bell_rock",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.auld_lang_syne": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/auld_lang_syne",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.silent_night": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/silent_night",
+        "stream": true
+      }
+    ]
+  }
+}

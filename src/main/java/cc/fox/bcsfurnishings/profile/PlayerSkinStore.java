@@ -210,6 +210,71 @@ public final class PlayerSkinStore {
 		});
 	}
 
+	public static void preloadNames(MinecraftServer minecraftServer, Collection<String> names) {
+		List<String> unique = new ArrayList<>();
+		Set<String> seen = ConcurrentHashMap.newKeySet();
+		for (String name : names) {
+			if (!StringUtil.isValidPlayerName(name)) {
+				continue;
+			}
+			if (seen.add(name.toLowerCase(Locale.ROOT))) {
+				unique.add(name);
+			}
+		}
+		int ok = 0;
+		int skipped = 0;
+		int failed = 0;
+		int deferred = 0;
+		for (int i = 0; i < unique.size(); i++) {
+			if (!sessionOpen()) {
+				deferred = unique.size() - i;
+				break;
+			}
+			String name = unique.get(i);
+			if (hasPngByName(name)) {
+				skipped++;
+				continue;
+			}
+			GameProfile fetched = fetchByName(minecraftServer, name);
+			Stored stored = fetched == null ? null : storeBlocking(fetched);
+			if (stored == null) {
+				if (!sessionOpen()) {
+					deferred = unique.size() - i;
+					break;
+				}
+				failed++;
+				continue;
+			}
+			ok++;
+			try {
+				Thread.sleep(2000L);
+			} catch (InterruptedException interrupted) {
+				Thread.currentThread().interrupt();
+				break;
+			}
+		}
+		int loaded = ok;
+		int already = skipped;
+		int missing = failed;
+		int waiting = deferred;
+		minecraftServer.execute(() -> {
+			if (waiting > 0) {
+				BcsFurnishings.LOGGER.info(
+						"Ball-head skin preload: {} fetched, {} already cached, {} failed, {} deferred (session 429)",
+						loaded, already, missing, waiting
+				);
+			} else {
+				BcsFurnishings.LOGGER.info(
+						"Ball-head skin preload: {} fetched, {} already cached, {} failed",
+						loaded, already, missing
+				);
+			}
+			for (ServerPlayer player : minecraftServer.getPlayerList().getPlayers()) {
+				sendAll(player);
+			}
+		});
+	}
+
 	private static boolean hasPng(UUID id) {
 		Entry entry = BY_ID.get(id);
 		return entry != null && entry.png.length > 0;
@@ -221,6 +286,28 @@ public final class PlayerSkinStore {
 		}
 		UUID id = BY_NAME.get(name.toLowerCase(Locale.ROOT));
 		return id != null && hasPng(id);
+	}
+
+	private static @Nullable GameProfile fetchByName(MinecraftServer minecraftServer, String name) {
+		if (!sessionOpen() || !StringUtil.isValidPlayerName(name)) {
+			return null;
+		}
+		try {
+			Optional<GameProfile> byName = minecraftServer.services().profileResolver().fetchByName(name);
+			if (byName.isPresent() && PlayerProfiles.hasTextures(byName.get())) {
+				return byName.get();
+			}
+		} catch (RuntimeException exception) {
+			if (noteSessionFailure(exception)) {
+				BcsFurnishings.LOGGER.info(
+						"Mojang session rate-limited while preloading {}; remaining names wait until those players join",
+						name
+				);
+			} else {
+				BcsFurnishings.LOGGER.debug("Named skin fetch failed for {}", name, exception);
+			}
+		}
+		return null;
 	}
 
 	private static @Nullable GameProfile fetchProfile(MinecraftServer minecraftServer, NameAndId named) {

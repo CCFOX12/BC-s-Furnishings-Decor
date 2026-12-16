@@ -1,0 +1,8 @@
+{
+  "comparator_output": 13,
+  "description": {
+    "translate": "jukebox_song.bcs_furnishings.auld_lang_syne"
+  },
+  "length_in_seconds": 130.781633,
+  "sound_event": "bcs_furnishings:music_disc.auld_lang_syne"
+}

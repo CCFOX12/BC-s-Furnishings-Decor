@@ -1,6 +1,8 @@
 package cc.fox.bcsfurnishings.client;
 
+import cc.fox.bcsfurnishings.client.dance.DanceClientHooks;
 import cc.fox.bcsfurnishings.client.doll.DollClientHooks;
+import cc.fox.bcsfurnishings.client.head.BallClientHooks;
 import cc.fox.bcsfurnishings.client.fashion.FashionClientHooks;
 import cc.fox.bcsfurnishings.client.gacha.GachaClientHooks;
 import cc.fox.bcsfurnishings.client.headgenerator.HeadGeneratorClient;
@@ -14,6 +16,8 @@ public class BcsFurnishingsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ClientSkinCache.register();
 		DollClientHooks.register();
+		BallClientHooks.register();
+		DanceClientHooks.register();
 		FashionClientHooks.register();
 		HeadGeneratorClient.register();
 		GachaClientHooks.register();

@@ -1,0 +1,8 @@
+{
+  "comparator_output": 14,
+  "description": {
+    "translate": "jukebox_song.bcs_furnishings.jingle_bell_rock"
+  },
+  "length_in_seconds": 130.973333,
+  "sound_event": "bcs_furnishings:music_disc.jingle_bell_rock"
+}
