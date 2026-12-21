@@ -44,7 +44,11 @@ public final class BallHeads {
 
 	public static void register() {
 		List<Block> registeredBlocks = new ArrayList<>();
-		Equippable equippable = Equippable.builder(EquipmentSlot.HEAD).setDamageOnHurt(false).build();
+		Equippable equippable = Equippable.builder(EquipmentSlot.HEAD)
+				.setDispensable(false)
+				.setSwappable(false)
+				.setDamageOnHurt(false)
+				.build();
 		for (DollEntry entry : BallDollCatalog.ENTRIES) {
 			ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, entry.identifier());
 			BallHeadBlock block = Registry.register(BuiltInRegistries.BLOCK, blockKey, new BallHeadBlock(

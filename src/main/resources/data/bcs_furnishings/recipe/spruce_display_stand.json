@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:spruce_slab",
+    "minecraft:spruce_slab"
+  ],
+  "result": {
+    "id": "bcs_furnishings:spruce_display_stand",
+    "count": 1
+  }
+}

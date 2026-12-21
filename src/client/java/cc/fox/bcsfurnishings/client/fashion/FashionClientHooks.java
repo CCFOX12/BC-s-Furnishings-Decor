@@ -2,28 +2,25 @@ package cc.fox.bcsfurnishings.client.fashion;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
 import cc.fox.bcsfurnishings.fashion.FashionAttachments;
-import cc.fox.bcsfurnishings.fashion.FashionShipping;
 import cc.fox.bcsfurnishings.fashion.HideArmorPayload;
-import dev.emi.trinkets.TrinketSlot;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
 
 public final class FashionClientHooks {
@@ -39,9 +36,6 @@ public final class FashionClientHooks {
 	}
 
 	public static @Nullable Button createHideArmorButton(AbstractContainerMenu menu, int leftPos, int topPos) {
-		if (!FashionShipping.VISIBLE) {
-			return null;
-		}
 		return HideArmorButton.create(menu, leftPos, topPos);
 	}
 
@@ -51,16 +45,15 @@ public final class FashionClientHooks {
 		}
 	}
 
-	private static final class HideArmorButton extends ImageButton {
-		private static final Identifier SHOW = BcsFurnishings.id("textures/gui/hide_armor_off.png");
-		private static final Identifier HIDE = BcsFurnishings.id("textures/gui/hide_armor_on.png");
-		private static final WidgetSprites SPRITES = new WidgetSprites(SHOW);
-		private static final int SIZE = 16;
+	private static final class HideArmorButton extends Button {
+		private static final int SIZE = 14;
+		private static final int HELMET_SLOT = 39;
+		private static final ItemStack HELMET = new ItemStack(Items.IRON_HELMET);
 		private int slotX;
 		private int slotY;
 
 		private HideArmorButton(int x, int y, int slotX, int slotY) {
-			super(x, y, SIZE, SIZE, SPRITES, HideArmorButton::toggle, Component.translatable("gui.bcs_furnishings.hide_armor"));
+			super(x, y, SIZE, SIZE, Component.translatable("gui.bcs_furnishings.hide_armor"), HideArmorButton::toggle, DEFAULT_NARRATION);
 			this.slotX = slotX;
 			this.slotY = slotY;
 			refreshTooltip();
@@ -68,9 +61,7 @@ public final class FashionClientHooks {
 
 		static HideArmorButton create(AbstractContainerMenu menu, int leftPos, int topPos) {
 			int[] pos = slotPosition(menu);
-			int slotX = pos[0];
-			int slotY = pos[1];
-			return new HideArmorButton(leftPos + slotX, topPos + slotY, slotX, slotY);
+			return new HideArmorButton(leftPos + pos[0], topPos + pos[1], pos[0], pos[1]);
 		}
 
 		void recapture(AbstractContainerMenu menu, int leftPos, int topPos) {
@@ -83,16 +74,38 @@ public final class FashionClientHooks {
 		}
 
 		@Override
-		public void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 			refreshTooltip();
-			Identifier texture = hiding() ? HIDE : SHOW;
-			graphics.blit(RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), 0.0F, 0.0F, SIZE, SIZE, SIZE, SIZE);
+			Matrix3x2fStack pose = graphics.pose();
+			pose.pushMatrix();
+			pose.translate(getX() + 1.0F, getY() + 1.0F);
+			pose.scale(12.0F / 16.0F, 12.0F / 16.0F);
+			graphics.renderFakeItem(HELMET, 0, 0);
+			pose.popMatrix();
+			if (hiding()) {
+				graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, 0x66000000);
+				int x0 = getX() + 3;
+				int y0 = getY() + 3;
+				int x1 = getX() + getWidth() - 4;
+				int y1 = getY() + getHeight() - 4;
+				for (int i = 0; i <= 10; i++) {
+					int x = x0 + (x1 - x0) * i / 10;
+					int y = y0 + (y1 - y0) * i / 10;
+					graphics.fill(x, y, x + 2, y + 2, 0xFFE03C3C);
+				}
+			}
 		}
 
 		private void refreshTooltip() {
-			setTooltip(Tooltip.create(Component.translatable(hiding()
-					? "gui.bcs_furnishings.hide_armor.on"
-					: "gui.bcs_furnishings.hide_armor.off")));
+			boolean hide = hiding();
+			Component main = Component.translatable(hide
+					? "gui.bcs_furnishings.hide_armor.hide"
+					: "gui.bcs_furnishings.hide_armor.show");
+			Component hint = Component.translatable(hide
+							? "gui.bcs_furnishings.hide_armor.hide.hint"
+							: "gui.bcs_furnishings.hide_armor.show.hint")
+					.withStyle(ChatFormatting.GRAY);
+			setTooltip(Tooltip.create(main.copy().append("\n").append(hint)));
 		}
 
 		private static void toggle(Button button) {
@@ -114,29 +127,12 @@ public final class FashionClientHooks {
 		}
 
 		private static int[] slotPosition(AbstractContainerMenu menu) {
-			if (menu instanceof InventoryMenu) {
-				for (Slot slot : menu.slots) {
-					if (slot.container instanceof Inventory && slot.getContainerSlot() == Inventory.SLOT_OFFHAND) {
-						return new int[]{slot.x, slot.y - 18};
-					}
-				}
-				return new int[]{77, 44};
-			}
-			int minX = Integer.MAX_VALUE;
-			int minY = Integer.MAX_VALUE;
-			int maxY = Integer.MIN_VALUE;
 			for (Slot slot : menu.slots) {
-				if (!(slot instanceof TrinketSlot trinket) || !"cosmetic".equals(trinket.getType().getName())) {
-					continue;
+				if (slot.container instanceof Inventory && slot.getContainerSlot() == HELMET_SLOT) {
+					return new int[]{slot.x + 19, slot.y + 1};
 				}
-				minX = Math.min(minX, slot.x);
-				minY = Math.min(minY, slot.y);
-				maxY = Math.max(maxY, slot.y);
 			}
-			if (minX == Integer.MAX_VALUE) {
-				return new int[]{-18, 8};
-			}
-			return new int[]{minX - 18, minY + Math.max(0, (maxY - minY + 16 - SIZE) / 2)};
+			return new int[]{27, 9};
 		}
 	}
 }

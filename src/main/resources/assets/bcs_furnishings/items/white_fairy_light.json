@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bcs_furnishings:item/fairy_light",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16119285
+      }
+    ]
+  }
+}

@@ -75,6 +75,13 @@ final class DanceParticles {
 				DanceMotionProfile.GOSPEL_GLOW_Y, DanceMotionProfile.GOSPEL_GLOW_VY);
 	}
 
+	static void note(ClientLevel level, DanceBinding binding, long bar, double theta) {
+		long h = DanceMotionProfile.mix64(binding.jukeboxPos.asLong(), bar ^ (long) binding.homeSlot);
+		Vec3 base = ringWorldPos(binding, theta);
+		double color = ((h >>> 16) & 23L) / 24.0;
+		level.addParticle(ParticleTypes.NOTE, base.x, base.y + 0.55, base.z, color, 0.0, 0.0);
+	}
+
 	static void noteIfHashed(ClientLevel level, DanceBinding binding, long bar, double theta) {
 		long hash = DanceMotionProfile.mix64(binding.jukeboxPos.asLong(), bar);
 		int count = 1 + (int) ((hash >>> 1) & 1L);
@@ -83,9 +90,7 @@ final class DanceParticles {
 		if (binding.homeSlot != slotA && !(count == 2 && binding.homeSlot == slotB)) {
 			return;
 		}
-		Vec3 base = ringWorldPos(binding, theta);
-		double color = ((hash >>> 16) & 23L) / 24.0;
-		level.addParticle(ParticleTypes.NOTE, base.x, base.y + 0.55, base.z, color, 0.0, 0.0);
+		note(level, binding, bar, theta);
 	}
 
 	static void endRod(ClientLevel level, DanceBinding binding, double radius, double theta, double yOffset, double vy) {

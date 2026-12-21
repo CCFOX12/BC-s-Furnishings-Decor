@@ -64,6 +64,8 @@ public final class DollBlocks {
 					.useBlockDescriptionPrefix()
 					.stacksTo(64)
 					.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
+							.setDispensable(false)
+							.setSwappable(false)
 							.setDamageOnHurt(false)
 							.build())
 					.component(DataComponents.LORE, glowLamp

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:resin_clump",
+    "minecraft:white_dye"
+  ],
+  "result": {
+    "id": "bcs_furnishings:white_fairy_light",
+    "count": 4
+  }
+}

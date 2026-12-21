@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "bcs_furnishings:oak_display_stand",
+    "bcs_furnishings:spruce_display_stand",
+    "bcs_furnishings:birch_display_stand",
+    "bcs_furnishings:jungle_display_stand",
+    "bcs_furnishings:acacia_display_stand",
+    "bcs_furnishings:dark_oak_display_stand",
+    "bcs_furnishings:mangrove_display_stand",
+    "bcs_furnishings:cherry_display_stand",
+    "bcs_furnishings:pale_oak_display_stand",
+    "bcs_furnishings:bamboo_display_stand",
+    "bcs_furnishings:crimson_display_stand",
+    "bcs_furnishings:warped_display_stand"
+  ]
+}

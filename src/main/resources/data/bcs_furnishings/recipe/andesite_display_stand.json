@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:andesite_slab",
+    "minecraft:andesite_slab"
+  ],
+  "result": {
+    "id": "bcs_furnishings:andesite_display_stand",
+    "count": 1
+  }
+}

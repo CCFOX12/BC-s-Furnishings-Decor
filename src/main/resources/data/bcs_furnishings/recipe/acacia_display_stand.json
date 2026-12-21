@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:acacia_slab",
+    "minecraft:acacia_slab"
+  ],
+  "result": {
+    "id": "bcs_furnishings:acacia_display_stand",
+    "count": 1
+  }
+}

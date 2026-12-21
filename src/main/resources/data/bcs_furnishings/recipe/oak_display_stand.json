@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:oak_slab",
+    "minecraft:oak_slab"
+  ],
+  "result": {
+    "id": "bcs_furnishings:oak_display_stand",
+    "count": 1
+  }
+}

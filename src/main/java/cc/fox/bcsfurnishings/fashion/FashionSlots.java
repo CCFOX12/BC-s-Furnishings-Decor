@@ -3,10 +3,19 @@ package cc.fox.bcsfurnishings.fashion;
 import dev.emi.trinkets.api.TrinketInventory;
 import dev.emi.trinkets.api.TrinketsApi;
 import java.util.Map;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public final class FashionSlots {
 	private static final EquipmentSlot[] MIX_SLOTS = {
@@ -58,5 +67,63 @@ public final class FashionSlots {
 			inventory.markUpdate();
 			player.getInventory().placeItemBackInInventory(worn);
 		}
+	}
+
+	public static InteractionResult equipToCosmetic(
+			Level level,
+			Player player,
+			InteractionHand hand,
+			EquipmentSlot slot,
+			boolean fullSet,
+			boolean checkSetRule,
+			@Nullable FashionEntry fashionEntry,
+			SoundEvent equipSound
+	) {
+		ItemStack held = player.getItemInHand(hand);
+		TrinketInventory cosmetic = cosmetic(player, slot);
+		if (cosmetic == null || held.isEmpty()) {
+			return InteractionResult.FAIL;
+		}
+		if (EnchantmentHelper.has(held, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
+			playFail(level, player);
+			return InteractionResult.FAIL;
+		}
+		if (checkSetRule && fashionEntry != null && !canWearWithCurrentSet(player, fashionEntry)) {
+			playFail(level, player);
+			return InteractionResult.FAIL;
+		}
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+
+		ItemStack equipped = cosmetic.getItem(0).copy();
+		ItemStack toWear = player.hasInfiniteMaterials() ? held.copyWithCount(1) : held.split(1);
+		cosmetic.setItem(0, toWear);
+		cosmetic.markUpdate();
+		if (fullSet) {
+			ejectMixFashion(player);
+		}
+
+		ItemStack resultInHand;
+		if (!equipped.isEmpty()) {
+			if (held.isEmpty()) {
+				resultInHand = equipped;
+			} else {
+				player.getInventory().placeItemBackInInventory(equipped);
+				resultInHand = held;
+			}
+		} else {
+			resultInHand = held.isEmpty() ? ItemStack.EMPTY : held;
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), equipSound, SoundSource.PLAYERS, 1.0F, 1.0F);
+		return InteractionResult.SUCCESS.heldItemTransformedTo(resultInHand);
+	}
+
+	private static void playFail(Level level, Player player) {
+		if (level.isClientSide()) {
+			return;
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 }

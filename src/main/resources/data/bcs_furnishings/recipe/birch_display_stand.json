@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:birch_slab",
+    "minecraft:birch_slab"
+  ],
+  "result": {
+    "id": "bcs_furnishings:birch_display_stand",
+    "count": 1
+  }
+}

@@ -21,6 +21,7 @@ public final class JingleBellRockDisc {
 	public static Item ITEM;
 	public static Item AULD_LANG_SYNE;
 	public static Item SILENT_NIGHT;
+	public static Item ALL_I_WANT_FOR_CHRISTMAS;
 
 	private JingleBellRockDisc() {
 	}
@@ -29,6 +30,7 @@ public final class JingleBellRockDisc {
 		ITEM = registerDisc("jingle_bell_rock");
 		AULD_LANG_SYNE = registerDisc("auld_lang_syne");
 		SILENT_NIGHT = registerDisc("silent_night");
+		ALL_I_WANT_FOR_CHRISTMAS = registerDisc("all_i_want_for_christmas_is_you");
 	}
 
 	private static Item registerDisc(String songPath) {

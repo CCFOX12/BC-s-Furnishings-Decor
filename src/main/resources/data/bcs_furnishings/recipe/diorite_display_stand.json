@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:diorite_slab",
+    "minecraft:diorite_slab"
+  ],
+  "result": {
+    "id": "bcs_furnishings:diorite_display_stand",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "bcs_furnishings:block/display_stand",
+  "textures": {
+    "texture": "minecraft:block/stone",
+    "particle": "minecraft:block/stone"
+  }
+}

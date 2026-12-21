@@ -1,0 +1,10 @@
+{
+  "animation": {
+    "interpolate": false,
+    "frametime": 26,
+    "frames": [
+      0,
+      1
+    ]
+  }
+}

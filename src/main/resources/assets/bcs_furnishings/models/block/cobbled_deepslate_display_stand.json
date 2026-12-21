@@ -1,0 +1,7 @@
+{
+  "parent": "bcs_furnishings:block/display_stand",
+  "textures": {
+    "texture": "minecraft:block/cobbled_deepslate",
+    "particle": "minecraft:block/cobbled_deepslate"
+  }
+}

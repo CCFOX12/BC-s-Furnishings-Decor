@@ -5,11 +5,11 @@ import java.nio.ByteBuffer;
 import javax.sound.sampled.AudioFormat;
 import net.minecraft.client.sounds.AudioStream;
 
-final class SkippingAudioStream implements AudioStream {
+public final class SkippingAudioStream implements AudioStream {
 	private final AudioStream delegate;
 	private long remainingBytes;
 
-	SkippingAudioStream(AudioStream delegate, double skipSec) {
+	public SkippingAudioStream(AudioStream delegate, double skipSec) {
 		this.delegate = delegate;
 		AudioFormat format = delegate.getFormat();
 		int frameSize = Math.max(1, format.getFrameSize());

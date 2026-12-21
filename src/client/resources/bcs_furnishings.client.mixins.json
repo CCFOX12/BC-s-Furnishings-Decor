@@ -13,7 +13,8 @@
 		"InventoryScreenFashionMixin",
 		"LevelEventHandlerAccessor",
 		"LevelEventHandlerMixin",
-		"LivingEntityRendererMixin"
+		"LivingEntityRendererMixin",
+		"MultiLineEditBoxAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

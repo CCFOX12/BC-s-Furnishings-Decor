@@ -22,5 +22,13 @@
         "stream": true
       }
     ]
+  },
+  "music_disc.all_i_want_for_christmas_is_you": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/all_i_want_for_christmas_is_you",
+        "stream": true
+      }
+    ]
   }
 }

@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Survival inventory hide-armor button. Factory returns null while
- * {@code FashionShipping.VISIBLE} is false, so this inject is a no-op in v1.
+ * Survival inventory hide-armor button, parked on the helmet slot's right.
+ * Fashion pages / gacha stay hidden; {@code FashionShipping.VISIBLE} is unused here.
  */
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenFashionMixin extends AbstractContainerScreen<InventoryMenu> {

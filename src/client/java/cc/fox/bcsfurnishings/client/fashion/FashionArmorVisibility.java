@@ -1,7 +1,9 @@
 package cc.fox.bcsfurnishings.client.fashion;
 
+import cc.fox.bcsfurnishings.doll.DollTags;
 import cc.fox.bcsfurnishings.fashion.FashionAttachments;
 import cc.fox.bcsfurnishings.fashion.FashionTags;
+import cc.fox.bcsfurnishings.head.BallTags;
 import io.github.apace100.cosmetic_armor.CosmeticArmor;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -37,7 +39,7 @@ public final class FashionArmorVisibility {
 			return current;
 		}
 		ItemStack cosmetic = CosmeticArmor.getCosmeticArmor(entity, slot);
-		if (cosmetic.is(FashionTags.ITEMS)) {
+		if (cosmetic.is(FashionTags.ITEMS) || cosmetic.is(DollTags.ITEMS) || cosmetic.is(BallTags.ITEMS)) {
 			return real;
 		}
 		return current;

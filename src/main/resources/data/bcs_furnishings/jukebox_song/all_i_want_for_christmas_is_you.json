@@ -1,0 +1,8 @@
+{
+  "comparator_output": 11,
+  "description": {
+    "translate": "jukebox_song.bcs_furnishings.all_i_want_for_christmas_is_you"
+  },
+  "length_in_seconds": 241.562292,
+  "sound_event": "bcs_furnishings:music_disc.all_i_want_for_christmas_is_you"
+}

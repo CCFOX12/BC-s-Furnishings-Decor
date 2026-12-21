@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Creative inventory hide-armor button. Factory returns null while
- * {@code FashionShipping.VISIBLE} is false.
+ * Creative inventory hide-armor button on the inventory page, next to the helmet slot.
+ * Fashion pages / gacha stay hidden; {@code FashionShipping.VISIBLE} is unused here.
  */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeInventoryFashionMixin extends AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {

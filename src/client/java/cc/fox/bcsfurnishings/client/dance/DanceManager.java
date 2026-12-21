@@ -221,7 +221,7 @@ public final class DanceManager {
 				SESSIONS.remove(session.jukeboxPos);
 				continue;
 			}
-			boolean chunkLoaded = level.hasChunkAt(session.jukeboxPos);
+			boolean chunkLoaded = level.isLoaded(session.jukeboxPos);
 			if (!session.seenChunkLoaded) {
 				if (chunkLoaded) {
 					session.seenChunkLoaded = true;
@@ -247,7 +247,7 @@ public final class DanceManager {
 				SESSIONS.remove(session.jukeboxPos);
 				continue;
 			}
-			if (ringComplete(level, session.jukeboxPos)) {
+			if (anyRingComplete(level, session.jukeboxPos)) {
 				completeRings.add(session);
 			} else {
 				exitSession(session.jukeboxPos);
@@ -260,22 +260,40 @@ public final class DanceManager {
 
 		Set<BlockPos> claimed = new HashSet<>();
 		for (DanceSession session : completeRings) {
-			boolean conflict = false;
-			BlockPos[] homes = new BlockPos[8];
-			for (int slot = 0; slot < 8; slot++) {
-				homes[slot] = session.jukeboxPos.offset(
-						DanceMotionProfile.HOME_DX[slot], 0, DanceMotionProfile.HOME_DZ[slot]);
-				if (claimed.contains(homes[slot])) {
-					conflict = true;
-					break;
+			int minHomeY = Integer.MAX_VALUE;
+			int maxHomeY = Integer.MIN_VALUE;
+			boolean claimedThisSession = false;
+			for (int dy : DanceMotionProfile.HOME_DY) {
+				if (!ringComplete(level, session.jukeboxPos, dy)) {
+					continue;
+				}
+				boolean conflict = false;
+				BlockPos[] homes = new BlockPos[8];
+				for (int slot = 0; slot < 8; slot++) {
+					homes[slot] = homeAt(session.jukeboxPos, slot, dy);
+					if (claimed.contains(homes[slot])) {
+						conflict = true;
+						break;
+					}
+				}
+				if (conflict) {
+					continue;
+				}
+				for (int slot = 0; slot < 8; slot++) {
+					claimHome(level, session, homes[slot], slot, nowNanos, paused);
+					claimed.add(homes[slot]);
+					int homeY = homes[slot].getY();
+					if (homeY < minHomeY) {
+						minHomeY = homeY;
+					}
+					if (homeY > maxHomeY) {
+						maxHomeY = homeY;
+					}
+					claimedThisSession = true;
 				}
 			}
-			if (conflict) {
-				continue;
-			}
-			for (int slot = 0; slot < 8; slot++) {
-				claimHome(level, session, homes[slot], slot, nowNanos, paused);
-				claimed.add(homes[slot]);
+			if (!paused && claimedThisSession) {
+				DanceAmbientParticles.tick(minecraft, level, session.jukeboxPos, minHomeY, maxHomeY);
 			}
 		}
 
@@ -346,7 +364,7 @@ public final class DanceManager {
 			binding.homeSlot = slot;
 			binding.blockId = id;
 			binding.stayball = stayball;
-			binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot);
+			binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot, home.getY());
 			binding.frozenBeat = 0.0;
 			binding.prevEffectiveBeat = DancePoseSolver.effectiveBeat(binding, nowNanos, paused);
 			return;
@@ -362,7 +380,7 @@ public final class DanceManager {
 			binding.homeSlot = slot;
 			binding.blockId = id;
 			binding.stayball = stayball;
-			binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot);
+			binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot, home.getY());
 			binding.prevEffectiveBeat = DancePoseSolver.effectiveBeat(binding, nowNanos, paused);
 			BINDINGS.put(home.immutable(), binding);
 			return;
@@ -373,12 +391,25 @@ public final class DanceManager {
 		binding.homeSlot = slot;
 		binding.blockId = id;
 		binding.stayball = stayball;
-		binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot);
+		binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot, home.getY());
 	}
 
-	private static boolean ringComplete(ClientLevel level, BlockPos jukeboxPos) {
+	private static BlockPos homeAt(BlockPos jukeboxPos, int slot, int dy) {
+		return jukeboxPos.offset(DanceMotionProfile.HOME_DX[slot], dy, DanceMotionProfile.HOME_DZ[slot]);
+	}
+
+	private static boolean anyRingComplete(ClientLevel level, BlockPos jukeboxPos) {
+		for (int dy : DanceMotionProfile.HOME_DY) {
+			if (ringComplete(level, jukeboxPos, dy)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean ringComplete(ClientLevel level, BlockPos jukeboxPos, int dy) {
 		for (int slot = 0; slot < 8; slot++) {
-			BlockPos home = jukeboxPos.offset(DanceMotionProfile.HOME_DX[slot], 0, DanceMotionProfile.HOME_DZ[slot]);
+			BlockPos home = homeAt(jukeboxPos, slot, dy);
 			BlockState state = level.getBlockState(home);
 			if (!state.is(BallTags.BLOCKS) || state.getValue(BallHeadBlock.FACING) != Direction.UP) {
 				return false;

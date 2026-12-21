@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:tuff_slab",
+    "minecraft:tuff_slab"
+  ],
+  "result": {
+    "id": "bcs_furnishings:tuff_display_stand",
+    "count": 1
+  }
+}

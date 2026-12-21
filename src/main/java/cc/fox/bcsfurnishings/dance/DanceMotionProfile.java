@@ -80,9 +80,65 @@ public final class DanceMotionProfile {
 	public static final double WAVE_GLOW_Y = 0.65;
 	public static final double WAVE_GLOW_VY = 0.015;
 
+	public static final double JINGLE_WAVE_ENERGY_BASE = 0.65;
+	public static final double JINGLE_WAVE_ENERGY_SPAN = 0.35;
+	public static final double JINGLE_WAVE_CREST = 0.52;
+	public static final double JINGLE_WAVE_HOP = 0.28;
+	public static final double JINGLE_WAVE_ROLL_DEG = 14.0;
+	public static final double JINGLE_WAVE_PITCH_DEG = 6.0;
+	public static final double JINGLE_WAVE_IDLE_ROLL_DEG = 4.0;
+	public static final double JINGLE_WAVE_GLOW_Y = 0.60;
+	public static final double JINGLE_WAVE_GLOW_VY = 0.025;
+	public static final double JINGLE_WAVE_GLOW_PHASE = 0.45;
+
+	public static final double GROOVE_STRONG_HOP = 0.24;
+	public static final double GROOVE_WEAK_HOP = 0.14;
+	public static final double GROOVE_SWAY_DEG = 16.0;
+	public static final double GROOVE_NOD_DEG = 6.0;
+	public static final double GROOVE_RADIAL_AMP = 0.08;
+
+	public static final double PAIR_SWAP_IDLE_HOP_SCALE = 0.55;
+	public static final double PAIR_SWAP_HOP_SCALE = 0.72;
+	public static final double PAIR_SWAP_OUTER_ARC = 0.22;
+	public static final double PAIR_SWAP_INNER_ARC = 0.18;
+	public static final double PAIR_SWAP_TILT_DEG = 10.0;
+	public static final double PAIR_SWAP_LEAN_DEG = 10.0;
+
+	public static final double STAR_RADIAL_AMP = 0.18;
+	public static final double STAR_ACTIVE_HOP = 0.34;
+	public static final double STAR_IDLE_HOP = 0.08;
+	public static final double STAR_TILT_DEG = 13.0;
+	public static final double STAR_IDLE_TILT_SCALE = 0.4;
+	public static final double STAR_NOD_DEG = 7.0;
+
 	/** Slot 0 = north, clockwise. Claim homes only, not orbit radius. */
 	public static final int[] HOME_DX = {0, 1, 1, 1, 0, -1, -1, -1};
 	public static final int[] HOME_DZ = {-1, -1, 0, 1, 1, 1, 0, -1};
+	/** Same Y, flush-buried +1, grass-covered +2, then hanging/below -1. */
+	public static final int[] HOME_DY = {0, 1, 2, -1};
+
+	public static final double AMBIENT_RADIUS = 10.0;
+	public static final double AMBIENT_MAX_DIST = 48.0;
+	public static final double AMBIENT_Y_MIN = 0.2;
+	public static final double AMBIENT_Y_MAX = 2.5;
+	public static final int AMBIENT_SPAWN_ALL = 2;
+	public static final int AMBIENT_SPAWN_DECREASED = 1;
+	public static final int AMBIENT_LIFE_MIN = 40;
+	public static final int AMBIENT_LIFE_MAX = 80;
+	public static final float AMBIENT_FRICTION = 0.96F;
+	public static final float AMBIENT_QUAD_MIN = 0.06F;
+	public static final float AMBIENT_QUAD_MAX = 0.11F;
+	public static final float AMBIENT_BLINK_SEC_MIN = 1.4F;
+	public static final float AMBIENT_BLINK_SEC_MAX = 2.4F;
+	public static final float AMBIENT_BLINK_BASE = 0.30F;
+	public static final float AMBIENT_BLINK_SPAN = 0.70F;
+	public static final float AMBIENT_FADE_OUT = 0.3F;
+	public static final float AMBIENT_FADE_IN = 0.5F;
+	public static final float AMBIENT_WANDER_MIN = -0.05F;
+	public static final float AMBIENT_WANDER_SPAN = 0.1F;
+	public static final float AMBIENT_WANDER_CHANCE = 0.95F;
+	/** ARGB, opaque. RGB-only values would spawn invisible. */
+	public static final int[] AMBIENT_COLORS = {0xFFE23030, 0xFF2F9B48, 0xFFF0C43A};
 
 	private DanceMotionProfile() {
 	}
@@ -203,8 +259,9 @@ public final class DanceMotionProfile {
 		return 1.0 - (LAND_SQUASH * squash) * Math.exp(-damping * v) * Math.sin(Math.PI * v);
 	}
 
-	public static double hashJitter(long jukeboxLong, int homeSlot) {
+	public static double hashJitter(long jukeboxLong, int homeSlot, int homeY) {
 		long x = jukeboxLong ^ ((long) homeSlot + 1L) * 0x9E3779B97F4A7C15L;
+		x ^= (long) homeY * 0xC2B2AE3D27D4EB4FL;
 		x ^= x >>> 33;
 		x *= 0xff51afd7ed558ccdL;
 		x ^= x >>> 33;

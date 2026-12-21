@@ -1,18 +1,15 @@
 package cc.fox.bcsfurnishings.doll;
 
-import dev.emi.trinkets.api.TrinketInventory;
-import dev.emi.trinkets.api.TrinketsApi;
+import cc.fox.bcsfurnishings.fashion.FashionSlots;
 import java.lang.reflect.Method;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
@@ -32,28 +29,8 @@ public class DollBlockItem extends BlockItem implements GeoItem {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		ItemStack held = player.getItemInHand(hand);
-		TrinketInventory cosmetic = cosmeticHead(player);
-		if (cosmetic == null || held.isEmpty()) {
-			return InteractionResult.FAIL;
-		}
-		if (level.isClientSide()) {
-			return InteractionResult.SUCCESS;
-		}
-
-		ItemStack equipped = cosmetic.getItem(0).copy();
-		ItemStack toWear = player.hasInfiniteMaterials() ? held.copyWithCount(1) : held.split(1);
-		cosmetic.setItem(0, toWear);
-		cosmetic.markUpdate();
-		if (!equipped.isEmpty()) {
-			if (held.isEmpty()) {
-				player.setItemInHand(hand, equipped);
-			} else {
-				player.getInventory().placeItemBackInInventory(equipped);
-			}
-		}
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
-		return InteractionResult.SUCCESS;
+		return FashionSlots.equipToCosmetic(
+				level, player, hand, EquipmentSlot.HEAD, false, false, null, SoundEvents.WOOL_PLACE);
 	}
 
 	@Override
@@ -75,21 +52,5 @@ public class DollBlockItem extends BlockItem implements GeoItem {
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return this.geoCache;
-	}
-
-	private static TrinketInventory cosmeticHead(Player player) {
-		return TrinketsApi.getTrinketComponent(player)
-				.map(component -> {
-					Map<String, TrinketInventory> head = component.getInventory().get("head");
-					if (head == null) {
-						return null;
-					}
-					TrinketInventory cosmetic = head.get("cosmetic");
-					if (cosmetic == null || cosmetic.getContainerSize() < 1) {
-						return null;
-					}
-					return cosmetic;
-				})
-				.orElse(null);
 	}
 }

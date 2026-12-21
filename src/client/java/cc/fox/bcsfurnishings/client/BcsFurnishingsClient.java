@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.client;
 
 import cc.fox.bcsfurnishings.client.dance.DanceClientHooks;
+import cc.fox.bcsfurnishings.client.decor.DecorClientHooks;
 import cc.fox.bcsfurnishings.client.doll.DollClientHooks;
 import cc.fox.bcsfurnishings.client.head.BallClientHooks;
 import cc.fox.bcsfurnishings.client.fashion.FashionClientHooks;
@@ -21,6 +22,7 @@ public class BcsFurnishingsClient implements ClientModInitializer {
 		FashionClientHooks.register();
 		HeadGeneratorClient.register();
 		GachaClientHooks.register();
+		DecorClientHooks.register();
 		PlayerStatueClientHooks.register();
 		NoticeClientHooks.register();
 	}

@@ -3,6 +3,14 @@
     "bcs_furnishings:head_generator",
     "bcs_furnishings:gacha_machine",
     "bcs_furnishings:player_statue",
-    "bcs_furnishings:player_statue_slim"
+    "bcs_furnishings:player_statue_slim",
+    "bcs_furnishings:stone_display_stand",
+    "bcs_furnishings:cobblestone_display_stand",
+    "bcs_furnishings:andesite_display_stand",
+    "bcs_furnishings:granite_display_stand",
+    "bcs_furnishings:diorite_display_stand",
+    "bcs_furnishings:cobbled_deepslate_display_stand",
+    "bcs_furnishings:tuff_display_stand",
+    "bcs_furnishings:blackstone_display_stand"
   ]
 }

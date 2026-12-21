@@ -12,7 +12,8 @@
 		"LevelCraftFreezeMixin",
 		"PlayerChunkSenderMixin",
 		"SkullBlockEntityAccessor",
-		"SkullBlockEntityMixin"
+		"SkullBlockEntityMixin",
+		"TrinketSlotCosmeticMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
