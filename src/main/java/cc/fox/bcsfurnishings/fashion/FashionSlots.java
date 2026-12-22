@@ -64,7 +64,6 @@ public final class FashionSlots {
 				continue;
 			}
 			inventory.setItem(0, ItemStack.EMPTY);
-			inventory.markUpdate();
 			player.getInventory().placeItemBackInInventory(worn);
 		}
 	}
@@ -99,7 +98,6 @@ public final class FashionSlots {
 		ItemStack equipped = cosmetic.getItem(0).copy();
 		ItemStack toWear = player.hasInfiniteMaterials() ? held.copyWithCount(1) : held.split(1);
 		cosmetic.setItem(0, toWear);
-		cosmetic.markUpdate();
 		if (fullSet) {
 			ejectMixFashion(player);
 		}

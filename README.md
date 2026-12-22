@@ -27,7 +27,7 @@
 ### 内容
 
 - **玩偶**：纯方块摆件，放下后四向朝向，破坏收回。可以戴进 Cosmetic Armor 的外观头槽，真头盔防御还在。坐姿玩偶能用切石机切成对应玩家头。
-- **球**：自定义头颅装饰（创造栏「玩偶二期」）。八只围原版唱片机时，放入自制碟会按曲谱跳舞。
+- **球**：自定义头颅装饰（创造栏「玩偶二期」）。同种朝上摆满 27 格会合成巨大化头颅。八只围原版唱片机时，放入自制碟会按曲谱跳舞。
 - **彩灯 / 展示台**：四色贴面彩灯；二十种材质展示台，台上物品转圈。
 - **扭蛋机**：欧欧币点机弹出扭蛋，放下打破才开奖。欧欧币用 8 个钻石围任意头颅合成，也可能从不详宝库、钓鱼宝藏、考古里额外掉到。
 - **告示纸**：纸和墨囊合成。手里写完锁定，再贴到墙上给别人看。
@@ -86,7 +86,7 @@ Authors: BCS23, CCFOXCOM. Models: AaBo duck.
 ### Features
 
 - **Dolls** — block decorations with four-way facing. Break to pick them back up. They fit Cosmetic Armor’s cosmetic head slot; real helmet protection is unchanged. Sitting dolls can be stonecut into the matching player head.
-- **Ball heads** — custom skull decorations (creative “Dolls II”). Eight around a jukebox dance when you play a custom disc.
+- **Ball heads** — custom skull decorations (creative “Dolls II”). Twenty-seven of the same upright head assemble into a giant. Eight around a jukebox dance when you play a custom disc.
 - **Fairy lights / display stands** — four colored wall lights; twenty material stands that spin a displayed item.
 - **Gacha machine** — spend an OO Coin to eject a capsule; place it and break it to roll. Craft coins with eight diamonds around any skull, or find extras in ominous vaults, fishing treasure, and archaeology.
 - **Notice paper** — craft with paper and an ink sac, write it in hand, lock it, then stick it on a wall.

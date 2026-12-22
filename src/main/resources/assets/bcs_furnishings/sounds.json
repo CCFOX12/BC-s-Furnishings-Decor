@@ -30,5 +30,37 @@
         "stream": true
       }
     ]
+  },
+  "music_disc.santa_tell_me": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/santa_tell_me",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.we_wish_you_a_merry_christmas": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/we_wish_you_a_merry_christmas",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.last_christmas": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/last_christmas",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.stars_and_stripes_forever": {
+    "sounds": [
+      {
+        "name": "bcs_furnishings:records/stars_and_stripes_forever",
+        "stream": true
+      }
+    ]
   }
 }

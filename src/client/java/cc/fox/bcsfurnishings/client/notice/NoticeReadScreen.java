@@ -43,10 +43,9 @@ public class NoticeReadScreen extends Screen {
 		int bodyTop = headerBottom + 4;
 		int bodyBottom = this.cardTop + this.cardHeight - 14;
 		int bodyHeight = Math.max(24, bodyBottom - bodyTop);
-		int trackX = left + NoticePaperGui.CARD_WIDTH - NoticePaperGui.INSET - 4;
-		int textWidth = Math.max(16, innerWidth - 10);
-		this.pane.setBounds(innerLeft, bodyTop, textWidth, bodyHeight, trackX);
-		this.pane.setLines(NoticeTextFormatter.layout(this.font, this.body, textWidth));
+		int trackX = left + NoticePaperGui.CARD_WIDTH - 11;
+		this.pane.setBounds(innerLeft, bodyTop, innerWidth, bodyHeight, trackX);
+		this.pane.setLines(NoticeTextFormatter.layout(this.font, this.body, innerWidth));
 		int footerY = this.cardTop + this.cardHeight + 6;
 		this.addRenderableWidget(Button.builder(
 						Component.translatable("gui.bcs_furnishings.notice_paper.close"),

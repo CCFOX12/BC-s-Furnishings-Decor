@@ -1,0 +1,8 @@
+{
+  "comparator_output": 10,
+  "description": {
+    "translate": "jukebox_song.bcs_furnishings.santa_tell_me"
+  },
+  "length_in_seconds": 204.093333,
+  "sound_event": "bcs_furnishings:music_disc.santa_tell_me"
+}

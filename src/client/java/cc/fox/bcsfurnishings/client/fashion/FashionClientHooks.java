@@ -1,8 +1,10 @@
 package cc.fox.bcsfurnishings.client.fashion;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
+import cc.fox.bcsfurnishings.client.mixin.AbstractContainerMenuLastSlotsAccessor;
 import cc.fox.bcsfurnishings.fashion.FashionAttachments;
 import cc.fox.bcsfurnishings.fashion.HideArmorPayload;
+import dev.emi.trinkets.SurvivalTrinketSlot;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
@@ -11,12 +13,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -45,9 +49,29 @@ public final class FashionClientHooks {
 		}
 	}
 
+	public static void syncTrinketLastSlots(@Nullable AbstractContainerMenu menu) {
+		if (menu == null) {
+			return;
+		}
+		NonNullList<ItemStack> lastSlots = ((AbstractContainerMenuLastSlotsAccessor) menu).bcsfurnishings$lastSlots();
+		for (int i = 0; i < menu.slots.size() && i < lastSlots.size(); i++) {
+			Slot slot = menu.slots.get(i);
+			if (!(slot instanceof SurvivalTrinketSlot)) {
+				continue;
+			}
+			ItemStack current = slot.getItem();
+			if (!ItemStack.matches(lastSlots.get(i), current)) {
+				lastSlots.set(i, current.copy());
+			}
+		}
+	}
+
 	private static final class HideArmorButton extends Button {
 		private static final int SIZE = 14;
 		private static final int HELMET_SLOT = 39;
+		private static final int OFFHAND_SLOT = 40;
+		private static final int CREATIVE_HELMET_INDEX = 5;
+		private static final int CREATIVE_OFFHAND_INDEX = 45;
 		private static final ItemStack HELMET = new ItemStack(Items.IRON_HELMET);
 		private int slotX;
 		private int slotY;
@@ -127,12 +151,33 @@ public final class FashionClientHooks {
 		}
 
 		private static int[] slotPosition(AbstractContainerMenu menu) {
+			boolean creative = !(menu instanceof InventoryMenu);
+			Slot helmet = null;
+			Slot offhand = null;
 			for (Slot slot : menu.slots) {
-				if (slot.container instanceof Inventory && slot.getContainerSlot() == HELMET_SLOT) {
-					return new int[]{slot.x + 19, slot.y + 1};
+				if (!(slot.container instanceof Inventory)) {
+					continue;
+				}
+				int id = slot.getContainerSlot();
+				if (creative) {
+					if (id == CREATIVE_HELMET_INDEX) {
+						helmet = slot;
+					} else if (id == CREATIVE_OFFHAND_INDEX) {
+						offhand = slot;
+					}
+				} else if (id == HELMET_SLOT) {
+					helmet = slot;
+				} else if (id == OFFHAND_SLOT) {
+					offhand = slot;
 				}
 			}
-			return new int[]{27, 9};
+			if (creative && offhand != null) {
+				return new int[]{offhand.x, offhand.y + 21};
+			}
+			if (helmet != null) {
+				return new int[]{helmet.x + 53, helmet.y + 1};
+			}
+			return creative ? new int[]{35, 41} : new int[]{61, 9};
 		}
 	}
 }

@@ -22,6 +22,10 @@ public final class JingleBellRockDisc {
 	public static Item AULD_LANG_SYNE;
 	public static Item SILENT_NIGHT;
 	public static Item ALL_I_WANT_FOR_CHRISTMAS;
+	public static Item SANTA_TELL_ME;
+	public static Item WE_WISH_YOU_A_MERRY_CHRISTMAS;
+	public static Item LAST_CHRISTMAS;
+	public static Item STARS_AND_STRIPES_FOREVER;
 
 	private JingleBellRockDisc() {
 	}
@@ -31,6 +35,10 @@ public final class JingleBellRockDisc {
 		AULD_LANG_SYNE = registerDisc("auld_lang_syne");
 		SILENT_NIGHT = registerDisc("silent_night");
 		ALL_I_WANT_FOR_CHRISTMAS = registerDisc("all_i_want_for_christmas_is_you");
+		SANTA_TELL_ME = registerDisc("santa_tell_me");
+		WE_WISH_YOU_A_MERRY_CHRISTMAS = registerDisc("we_wish_you_a_merry_christmas");
+		LAST_CHRISTMAS = registerDisc("last_christmas");
+		STARS_AND_STRIPES_FOREVER = registerDisc("stars_and_stripes_forever");
 	}
 
 	private static Item registerDisc(String songPath) {

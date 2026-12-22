@@ -19,10 +19,16 @@ public final class DanceChart {
 	private final double[] beats;
 	private final double[] barEnergy;
 	private final Section[] sections;
+	private final RestSpan[] restSpans;
 	private final int[] cumulativeSlots;
 	private final int tailAdvance;
+	private final double scrambleInSec;
+	private final double scrambleOutSec;
 
 	public record Section(int startBar, int endBar, String label, String styleId) {
+	}
+
+	public record RestSpan(double startBeat, double endBeat) {
 	}
 
 	private DanceChart(
@@ -34,8 +40,11 @@ public final class DanceChart {
 			double[] beats,
 			double[] barEnergy,
 			Section[] sections,
+			RestSpan[] restSpans,
 			int[] cumulativeSlots,
-			int tailAdvance
+			int tailAdvance,
+			double scrambleInSec,
+			double scrambleOutSec
 	) {
 		this.defaultStyleId = defaultStyleId;
 		this.bpm = bpm;
@@ -45,8 +54,11 @@ public final class DanceChart {
 		this.beats = beats;
 		this.barEnergy = barEnergy;
 		this.sections = sections;
+		this.restSpans = restSpans;
 		this.cumulativeSlots = cumulativeSlots;
 		this.tailAdvance = tailAdvance;
+		this.scrambleInSec = Math.max(0.0, scrambleInSec);
+		this.scrambleOutSec = Math.max(0.0, scrambleOutSec);
 	}
 
 	public static @Nullable DanceChart parse(JsonObject json) {
@@ -69,6 +81,7 @@ public final class DanceChart {
 		}
 		double[] barEnergy = readEnergy(json.get("bar_energy"));
 		Section[] sections = readSections(json.get("sections"));
+		RestSpan[] restSpans = readRestSpans(json.get("rest_beats"));
 		int barCount = Math.max(1, barEnergy.length);
 		for (Section section : sections) {
 			barCount = Math.max(barCount, section.endBar);
@@ -78,20 +91,37 @@ public final class DanceChart {
 		}
 		int[] cumulative = new int[barCount + 1];
 		cumulative[0] = 0;
+		double scrambleInSec = nonNegDouble(json, "scramble_in_sec");
+		double scrambleOutSec = nonNegDouble(json, "scramble_out_sec");
 		DanceChart chart = new DanceChart(
 				defaultStyleId, bpm, firstBeatOffsetSec, beatsPerBar, downbeatOffset,
-				beats, barEnergy, sections, cumulative, 0
+				beats, barEnergy, sections, restSpans, cumulative, 0, scrambleInSec, scrambleOutSec
 		);
 		int lastAdvance = DanceStyles.get(defaultStyleId).slotAdvancePerBar();
 		for (int b = 0; b < barCount; b++) {
-			int advance = chart.styleAtBar(b).slotAdvancePerBar();
+			int advance = chart.styleAtBar(b).slotAdvanceAtBar(b);
 			cumulative[b + 1] = cumulative[b] + advance;
 			lastAdvance = advance;
 		}
 		return new DanceChart(
 				defaultStyleId, bpm, firstBeatOffsetSec, beatsPerBar, downbeatOffset,
-				beats, barEnergy, sections, cumulative, lastAdvance
+				beats, barEnergy, sections, restSpans, cumulative, lastAdvance, scrambleInSec, scrambleOutSec
 		);
+	}
+
+	private static double nonNegDouble(JsonObject json, String key) {
+		if (json == null || !json.has(key) || json.get(key).isJsonNull()) {
+			return 0.0;
+		}
+		try {
+			double value = json.get(key).getAsDouble();
+			if (Double.isNaN(value) || Double.isInfinite(value) || value < 0.0) {
+				return 0.0;
+			}
+			return value;
+		} catch (ClassCastException | IllegalStateException | NumberFormatException ex) {
+			return 0.0;
+		}
 	}
 
 	public int beatsPerBar() {
@@ -99,10 +129,24 @@ public final class DanceChart {
 	}
 
 	public double durationHintSec() {
+		double hint;
 		if (this.beats.length > 0) {
-			return this.beats[this.beats.length - 1] + 60.0 / this.bpm + DanceMotionProfile.SONG_END_PADDING_SEC;
+			hint = this.beats[this.beats.length - 1] + 60.0 / this.bpm + DanceMotionProfile.SONG_END_PADDING_SEC;
+		} else {
+			hint = 600.0;
 		}
-		return 600.0;
+		if (this.scrambleInSec > 0.0) {
+			hint += this.scrambleInSec;
+		}
+		return hint;
+	}
+
+	public double scrambleInSec() {
+		return this.scrambleInSec;
+	}
+
+	public double scrambleOutSec() {
+		return this.scrambleOutSec;
 	}
 
 	public double beatAt(double elapsedSec) {
@@ -165,6 +209,68 @@ public final class DanceChart {
 		return DanceStyles.get(styleIdAtBar(barIndex));
 	}
 
+	public double restActivity(double beat) {
+		double activity = 1.0;
+		for (RestSpan span : restSpans) {
+			double start = span.startBeat();
+			double end = span.endBeat();
+			double enter0 = start - 0.25;
+			double recover1 = end + 0.15;
+			double a;
+			if (beat < enter0 || beat > recover1) {
+				a = 1.0;
+			} else if (beat < start) {
+				a = 1.0 - DanceMotionProfile.smoothstep((beat - enter0) / 0.25);
+			} else if (beat < end) {
+				a = 0.0;
+			} else {
+				a = DanceMotionProfile.smoothstep((beat - end) / 0.15);
+			}
+			activity = Math.min(activity, a);
+		}
+		return activity;
+	}
+
+	public double barMoveProgress(int barIndex, double beatInBar) {
+		int beats = Math.max(1, beatsPerBar);
+		double b0 = barIndex * (double) beats;
+		double b1 = b0 + beats;
+		double clamped = DanceMotionProfile.clamp01(beatInBar / (double) beats) * beats;
+		boolean overlap = false;
+		for (RestSpan span : restSpans) {
+			double r0 = span.startBeat() - 0.25;
+			double r1 = span.endBeat() + 0.15;
+			if (r0 < b1 && r1 > b0) {
+				overlap = true;
+				break;
+			}
+		}
+		if (!overlap) {
+			return clamped / (double) beats;
+		}
+		int n = 32;
+		double dt = (b1 - b0) / n;
+		double current = b0 + clamped;
+		double total = 0.0;
+		double part = 0.0;
+		for (int i = 0; i < n; i++) {
+			double left = b0 + i * dt;
+			double right = left + dt;
+			double mid = left + 0.5 * dt;
+			double slice = restActivity(mid) * dt;
+			total += slice;
+			if (right <= current) {
+				part += slice;
+			} else if (left < current) {
+				part += slice * (current - left) / dt;
+			}
+		}
+		if (total < 1e-4) {
+			return 0.0;
+		}
+		return DanceMotionProfile.clamp01(part / total);
+	}
+
 	public int cumulativeSlotAtBar(int barIndex) {
 		if (barIndex < 0) {
 			return 0;
@@ -211,6 +317,28 @@ public final class DanceChart {
 			out[i] = DanceMotionProfile.clamp01(array.get(i).getAsDouble());
 		}
 		return out;
+	}
+
+	private static RestSpan[] readRestSpans(@Nullable JsonElement element) {
+		if (element == null || !element.isJsonArray()) {
+			return new RestSpan[0];
+		}
+		JsonArray array = element.getAsJsonArray();
+		List<RestSpan> list = new ArrayList<>(array.size());
+		for (JsonElement item : array) {
+			if (!item.isJsonObject()) {
+				continue;
+			}
+			JsonObject obj = item.getAsJsonObject();
+			double start = obj.has("start") ? obj.get("start").getAsDouble() : 0.0;
+			double end = obj.has("end") ? obj.get("end").getAsDouble() : start;
+			if (!(end > start) || Double.isNaN(start) || Double.isNaN(end)
+					|| Double.isInfinite(start) || Double.isInfinite(end)) {
+				continue;
+			}
+			list.add(new RestSpan(start, end));
+		}
+		return list.toArray(RestSpan[]::new);
 	}
 
 	private static Section[] readSections(@Nullable JsonElement element) {

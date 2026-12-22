@@ -37,6 +37,22 @@ final class StylePose {
 			double lean,
 			double pitch
 	) {
+		fillAtPolarFacing(ctx, out, radius, theta, 0.0, hopY, sy, spin, roll, lean, pitch);
+	}
+
+	static void fillAtPolarFacing(
+			DanceSolveContext ctx,
+			DancePose out,
+			double radius,
+			double theta,
+			double facingYawOffset,
+			double hopY,
+			double sy,
+			double spin,
+			double roll,
+			double lean,
+			double pitch
+	) {
 		hopY = Math.max(0.0, hopY);
 		double centerX = ctx.jukeboxPos.getX() + 0.5;
 		double centerZ = ctx.jukeboxPos.getZ() + 0.5;
@@ -54,7 +70,7 @@ final class StylePose {
 		out.visualX = homeX + out.dx;
 		out.visualY = homeY + out.dy;
 		out.visualZ = homeZ + out.dz;
-		double orbitToward = Math.atan2(ringX, ringZ);
+		double orbitToward = Math.atan2(ringX, ringZ) + facingYawOffset;
 		out.orbitYawRad = (float) DanceMotionProfile.lerpAngle(ctx.nativeYaw, orbitToward, weight);
 		out.spinYawRad = (float) (spin * weight);
 		out.rollRad = (float) (roll * weight);

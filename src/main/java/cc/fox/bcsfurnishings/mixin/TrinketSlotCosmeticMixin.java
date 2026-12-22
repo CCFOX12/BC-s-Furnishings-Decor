@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Cosmetic appearance slots must not accept binding-cursed items, but already
- * stuck ones have to come out. Real armor slots keep vanilla curse rules.
+ * stuck ones have to come out. Oversized stacks (count > 1) are also allowed
+ * to leave. Real armor slots keep vanilla curse rules.
  */
 @Mixin(SurvivalTrinketSlot.class)
 public class TrinketSlotCosmeticMixin {
@@ -32,7 +33,7 @@ public class TrinketSlotCosmeticMixin {
 			return;
 		}
 		ItemStack stack = ((SurvivalTrinketSlot) (Object) this).getItem();
-		if (EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
+		if (EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || stack.getCount() > 1) {
 			cir.setReturnValue(true);
 		}
 	}

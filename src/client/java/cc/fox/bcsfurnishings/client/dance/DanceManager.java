@@ -4,6 +4,7 @@ import cc.fox.bcsfurnishings.client.dance.style.DanceStyle;
 import cc.fox.bcsfurnishings.dance.DanceMotionProfile;
 import cc.fox.bcsfurnishings.dance.DanceSyncS2CPayload;
 import cc.fox.bcsfurnishings.head.BallHeadBlock;
+import cc.fox.bcsfurnishings.head.GiantBallRole;
 import cc.fox.bcsfurnishings.head.BallTags;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.constant.dataticket.DataTicket;
 
@@ -52,6 +54,10 @@ public final class DanceManager {
 	}
 
 	public static void onPlay(Holder<JukeboxSong> song, BlockPos pos) {
+		onPlay(song, pos, false);
+	}
+
+	public static void onPlay(Holder<JukeboxSong> song, BlockPos pos, boolean delayedAudio) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		ensureLevel(level);
@@ -69,15 +75,24 @@ public final class DanceManager {
 		BlockPos key = pos.immutable();
 		DanceSession existing = SESSIONS.get(key);
 		if (existing != null && existing.songKey.equals(songKey)) {
-			return;
+			long nowNanos = System.nanoTime();
+			boolean paused = minecraft.isPaused();
+			if (existing.elapsedSec(nowNanos, paused) < existing.durationSec - 2.0) {
+				return;
+			}
 		}
 		double durationSec = song.value().lengthInSeconds() + DanceMotionProfile.SONG_END_PADDING_SEC;
-		DanceSession session = new DanceSession(key, System.nanoTime(), durationSec, songKey, chart);
+		double delay = delayedAudio && chart.scrambleInSec() > 0.0 ? chart.scrambleInSec() : 0.0;
+		DanceSession session = new DanceSession(key, System.nanoTime(), durationSec, songKey, chart, delay);
 		if (minecraft.isPaused()) {
 			session.elapsedSec(System.nanoTime(), true);
 		}
 		SESSIONS.put(key, session);
 		retargetBindings(key, session);
+	}
+
+	public static boolean hasCompleteRing(ClientLevel level, BlockPos jukeboxPos) {
+		return level != null && jukeboxPos != null && anyRingComplete(level, jukeboxPos);
 	}
 
 	public static void onStop(BlockPos pos) {
@@ -121,19 +136,36 @@ public final class DanceManager {
 			double local = existing.elapsedSec(nowNanos, paused);
 			double remote = payload.ticksSinceSongStarted() / 20.0;
 			if (Math.abs(local - remote) <= SYNC_DEBOUNCE_SEC) {
-				startCatchup(level, songKey, key, payload.ticksSinceSongStarted());
+				double musicElapsed = existing.musicElapsedSec(nowNanos, paused);
+				if (!existing.audioStarted && musicElapsed < 0.0) {
+					return;
+				}
+				if (existing.audioStarted || musicElapsed >= 0.0) {
+					long seekTicks = Math.max(0L, Math.round(musicElapsed * 20.0));
+					startCatchup(level, songKey, key, seekTicks);
+					existing.audioStarted = true;
+				}
 				return;
 			}
 		}
 		double durationSec = durationSec(level, songKey, chart);
 		long startNanos = nowNanos - payload.ticksSinceSongStarted() * NANOS_PER_TICK;
-		DanceSession session = new DanceSession(key, startNanos, durationSec, songKey, chart);
+		double delay = 0.0;
+		if (chart.scrambleInSec() > 0.0 && anyRingComplete(level, key)) {
+			delay = chart.scrambleInSec();
+		}
+		DanceSession session = new DanceSession(key, startNanos, durationSec, songKey, chart, delay);
 		if (paused) {
 			session.elapsedSec(nowNanos, true);
 		}
 		SESSIONS.put(key, session);
 		retargetBindings(key, session);
-		startCatchup(level, songKey, key, payload.ticksSinceSongStarted());
+		double musicElapsed = session.musicElapsedSec(nowNanos, paused);
+		if (musicElapsed >= 0.0) {
+			long seekTicks = Math.max(0L, Math.round(musicElapsed * 20.0));
+			startCatchup(level, songKey, key, seekTicks);
+			session.audioStarted = true;
+		}
 	}
 
 	public static void clear() {
@@ -200,11 +232,25 @@ public final class DanceManager {
 			Identifier id = BuiltInRegistries.BLOCK.getKey(homeState.getBlock());
 			if (!homeState.is(BallTags.BLOCKS)
 					|| homeState.getValue(BallHeadBlock.FACING) != Direction.UP
+					|| homeState.getValue(BallHeadBlock.GIANT_ROLE) != GiantBallRole.SINGLE
 					|| (binding.blockId != null && !binding.blockId.equals(id))) {
 				BINDINGS.remove(home);
 				continue;
 			}
 			if (binding.phase == DanceBinding.Phase.EXITING) {
+				if (binding.scrambleExit) {
+					if (!paused) {
+						binding.prevExitProgress = binding.currExitProgress;
+						int ticks = Math.max(1, binding.exitDurationTicks);
+						binding.currExitProgress = Math.min(1.0F, binding.currExitProgress + 1.0F / ticks);
+						ScrambleTransition.tickParticles(level, binding, binding.prevScrambleFrac, binding.currExitProgress, false);
+						binding.prevScrambleFrac = binding.currExitProgress;
+					}
+					if (binding.currExitProgress >= 1.0F) {
+						BINDINGS.remove(home);
+					}
+					continue;
+				}
 				binding.prevWeight = binding.currWeight;
 				binding.currWeight = (float) Math.max(0.0, binding.currWeight - 1.0 / DanceMotionProfile.TRANSITION_TICKS);
 				if (binding.currWeight <= 0.0F) {
@@ -260,6 +306,7 @@ public final class DanceManager {
 
 		Set<BlockPos> claimed = new HashSet<>();
 		for (DanceSession session : completeRings) {
+			startDelayedAudioIfDue(level, session, paused, nowNanos);
 			int minHomeY = Integer.MAX_VALUE;
 			int maxHomeY = Integer.MIN_VALUE;
 			boolean claimedThisSession = false;
@@ -292,7 +339,7 @@ public final class DanceManager {
 					claimedThisSession = true;
 				}
 			}
-			if (!paused && claimedThisSession) {
+			if (!paused && claimedThisSession && session.audioStarted) {
 				DanceAmbientParticles.tick(minecraft, level, session.jukeboxPos, minHomeY, maxHomeY);
 			}
 		}
@@ -308,24 +355,57 @@ public final class DanceManager {
 			if (binding == null || binding.phase == DanceBinding.Phase.EXITING) {
 				continue;
 			}
-			binding.prevWeight = binding.currWeight;
-			if (binding.phase == DanceBinding.Phase.ENTERING) {
-				binding.currWeight = (float) Math.min(1.0, binding.currWeight + 1.0 / DanceMotionProfile.TRANSITION_TICKS);
-				if (binding.currWeight >= 1.0F) {
-					binding.phase = DanceBinding.Phase.DANCING;
-					binding.currWeight = 1.0F;
+			boolean scramblingIn = binding.session != null
+					&& binding.session.audioDelaySec > 0.0
+					&& binding.session.musicElapsedSec(nowNanos, paused) < 0.0;
+			if (scramblingIn) {
+				binding.prevWeight = 1.0F;
+				binding.currWeight = 1.0F;
+				binding.phase = DanceBinding.Phase.DANCING;
+				if (!paused) {
+					double u = DanceMotionProfile.clamp01(
+							binding.session.elapsedSec(nowNanos, paused) / binding.session.audioDelaySec);
+					ScrambleTransition.tickParticles(level, binding, binding.prevScrambleFrac, u, true);
+					binding.prevScrambleFrac = u;
 				}
 			} else {
-				binding.currWeight = 1.0F;
+				binding.prevWeight = binding.currWeight;
+				if (binding.phase == DanceBinding.Phase.ENTERING) {
+					binding.currWeight = (float) Math.min(1.0, binding.currWeight + 1.0 / DanceMotionProfile.TRANSITION_TICKS);
+					if (binding.currWeight >= 1.0F) {
+						binding.phase = DanceBinding.Phase.DANCING;
+						binding.currWeight = 1.0F;
+					}
+				} else {
+					binding.currWeight = 1.0F;
+				}
 			}
 			double beat = DancePoseSolver.effectiveBeat(binding, nowNanos, paused);
-			if (binding.chart != null && beat >= 0.0) {
+			if (!scramblingIn && binding.chart != null && beat >= 0.0) {
 				int barIndex = (int) Math.floor(beat / binding.chart.beatsPerBar());
 				DanceStyle style = binding.chart.styleAtBar(barIndex);
 				style.onBeatAdvance(level, binding, binding.chart, binding.prevEffectiveBeat, beat);
 			}
 			binding.prevEffectiveBeat = beat;
 		}
+	}
+
+	private static void startDelayedAudioIfDue(ClientLevel level, DanceSession session, boolean paused, long nowNanos) {
+		if (session.audioStarted || paused) {
+			return;
+		}
+		double musicElapsed = session.musicElapsedSec(nowNanos, paused);
+		if (musicElapsed < 0.0) {
+			return;
+		}
+		session.audioStarted = true;
+		level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).get(session.songKey).ifPresent(holder -> {
+			if (musicElapsed < 0.25) {
+				JukeboxCatchupAudio.playVanillaFromStart(level, holder, session.jukeboxPos);
+			} else {
+				JukeboxCatchupAudio.startIfSilent(level, holder, session.jukeboxPos, Math.round(musicElapsed * 20.0));
+			}
+		});
 	}
 
 	private static void startCatchup(ClientLevel level, ResourceKey<JukeboxSong> songKey, BlockPos pos, long ticks) {
@@ -357,6 +437,17 @@ public final class DanceManager {
 		boolean stayball = id.getPath().endsWith("_stayball");
 		DanceBinding binding = BINDINGS.get(home);
 		if (binding != null && binding.phase == DanceBinding.Phase.EXITING) {
+			if (binding.scrambleExit) {
+				float yaw = nativeYawRad(level, home);
+				DancePose pose = DancePoseSolver.solve(binding, nowNanos, paused, 1.0F, yaw);
+				if (pose != null) {
+					binding.enterStartX = pose.visualX - (session.jukeboxPos.getX() + 0.5);
+					binding.enterStartZ = pose.visualZ - (session.jukeboxPos.getZ() + 0.5);
+					binding.enterStartYaw = pose.orbitYawRad + pose.spinYawRad;
+					binding.hasCustomEnterStart = true;
+				}
+				binding.scrambleExit = false;
+			}
 			binding.phase = DanceBinding.Phase.ENTERING;
 			binding.session = session;
 			binding.chart = session.chart;
@@ -366,6 +457,7 @@ public final class DanceManager {
 			binding.stayball = stayball;
 			binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot, home.getY());
 			binding.frozenBeat = 0.0;
+			applyScrambleEnterWeight(binding, session, nowNanos, paused);
 			binding.prevEffectiveBeat = DancePoseSolver.effectiveBeat(binding, nowNanos, paused);
 			return;
 		}
@@ -381,6 +473,7 @@ public final class DanceManager {
 			binding.blockId = id;
 			binding.stayball = stayball;
 			binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot, home.getY());
+			applyScrambleEnterWeight(binding, session, nowNanos, paused);
 			binding.prevEffectiveBeat = DancePoseSolver.effectiveBeat(binding, nowNanos, paused);
 			BINDINGS.put(home.immutable(), binding);
 			return;
@@ -392,6 +485,7 @@ public final class DanceManager {
 		binding.blockId = id;
 		binding.stayball = stayball;
 		binding.jitter = DanceMotionProfile.hashJitter(session.jukeboxPos.asLong(), slot, home.getY());
+		applyScrambleEnterWeight(binding, session, nowNanos, paused);
 	}
 
 	private static BlockPos homeAt(BlockPos jukeboxPos, int slot, int dy) {
@@ -411,7 +505,9 @@ public final class DanceManager {
 		for (int slot = 0; slot < 8; slot++) {
 			BlockPos home = homeAt(jukeboxPos, slot, dy);
 			BlockState state = level.getBlockState(home);
-			if (!state.is(BallTags.BLOCKS) || state.getValue(BallHeadBlock.FACING) != Direction.UP) {
+			if (!state.is(BallTags.BLOCKS)
+					|| state.getValue(BallHeadBlock.FACING) != Direction.UP
+					|| state.getValue(BallHeadBlock.GIANT_ROLE) != GiantBallRole.SINGLE) {
 				return false;
 			}
 		}
@@ -429,12 +525,58 @@ public final class DanceManager {
 		}
 	}
 
+	private static void applyScrambleEnterWeight(DanceBinding binding, DanceSession session, long nowNanos, boolean paused) {
+		if (session.audioDelaySec <= 0.0 || session.musicElapsedSec(nowNanos, paused) >= 0.0) {
+			return;
+		}
+		binding.prevWeight = 1.0F;
+		binding.currWeight = 1.0F;
+		binding.prevScrambleFrac = DanceMotionProfile.clamp01(session.elapsedSec(nowNanos, paused) / session.audioDelaySec);
+	}
+
+	static float nativeYawRad(ClientLevel level, BlockPos home) {
+		if (level == null || home == null) {
+			return 0.0F;
+		}
+		BlockState state = level.getBlockState(home);
+		if (!state.hasProperty(BallHeadBlock.ROTATION)) {
+			return 0.0F;
+		}
+		return (float) Math.toRadians(-RotationSegment.convertToDegrees(state.getValue(BallHeadBlock.ROTATION)));
+	}
+
 	private static void beginExit(DanceBinding binding, long nowNanos, boolean paused) {
 		if (binding.phase == DanceBinding.Phase.EXITING) {
 			return;
 		}
+		if (binding.chart != null && binding.chart.scrambleOutSec() > 0.0) {
+			Minecraft minecraft = Minecraft.getInstance();
+			ClientLevel level = minecraft.level;
+			float nativeYaw = nativeYawRad(level, binding.homePos);
+			DancePose pose = DancePoseSolver.solve(binding, nowNanos, paused, 1.0F, nativeYaw);
+			if (pose != null && binding.jukeboxPos != null) {
+				binding.exitStartX = pose.visualX - (binding.jukeboxPos.getX() + 0.5);
+				binding.exitStartZ = pose.visualZ - (binding.jukeboxPos.getZ() + 0.5);
+				binding.exitStartYaw = pose.orbitYawRad + pose.spinYawRad;
+			} else {
+				binding.exitStartX = 0.0;
+				binding.exitStartZ = 0.0;
+				binding.exitStartYaw = nativeYaw;
+			}
+			binding.scrambleExit = true;
+			binding.exitDurationTicks = Math.max(10, (int) Math.round(binding.chart.scrambleOutSec() * 20.0));
+			binding.prevExitProgress = 0.0F;
+			binding.currExitProgress = 0.0F;
+			binding.prevScrambleFrac = 0.0;
+			if (binding.session != null) {
+				binding.frozenBeat = binding.chart.beatAt(binding.session.musicElapsedSec(nowNanos, paused));
+			}
+			binding.session = null;
+			binding.phase = DanceBinding.Phase.EXITING;
+			return;
+		}
 		if (binding.chart != null && binding.session != null) {
-			binding.frozenBeat = binding.chart.beatAt(binding.session.elapsedSec(nowNanos, paused));
+			binding.frozenBeat = binding.chart.beatAt(binding.session.musicElapsedSec(nowNanos, paused));
 		}
 		binding.session = null;
 		binding.phase = DanceBinding.Phase.EXITING;

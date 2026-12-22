@@ -38,24 +38,23 @@ public class AvatarRendererMixin {
 	)
 	private void bcsfurnishings$extractHeadDoll(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo ci) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.player == entity
+		boolean hideFirstPerson = minecraft.player == entity
 				&& minecraft.options.getCameraType().isFirstPerson()
-				&& !(minecraft.screen instanceof AbstractContainerScreen<?>)) {
-			state.setData(DollClientData.HIDE_HEAD_DOLL, Boolean.TRUE);
-		}
+				&& !(minecraft.screen instanceof AbstractContainerScreen<?>);
+		state.setData(DollClientData.HIDE_HEAD_DOLL, hideFirstPerson);
+		state.setData(DollClientData.HEAD_DOLL_STATE, null);
+		state.setData(BallClientData.HEAD_BALL_STATE, null);
+		state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
+
 		ItemStack cosmetic = CosmeticArmor.getCosmeticArmor(entity, EquipmentSlot.HEAD);
 		ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
 		if (cosmetic.is(DollTags.ITEMS)) {
 			ItemStackRenderState dollState = new ItemStackRenderState();
 			minecraft.getItemModelResolver().updateForLiving(dollState, cosmetic, ItemDisplayContext.HEAD, entity);
 			state.setData(DollClientData.HEAD_DOLL_STATE, dollState);
-			state.setData(BallClientData.HEAD_BALL_STATE, null);
-			state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
 			state.headItem.clear();
 			state.wornHeadType = null;
 		} else if (cosmetic.is(FashionTags.ITEMS)) {
-			state.setData(BallClientData.HEAD_BALL_STATE, null);
-			state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
 			state.headItem.clear();
 			state.wornHeadType = null;
 		} else {
@@ -68,9 +67,6 @@ public class AvatarRendererMixin {
 				state.setData(BallClientData.SIT_ON_CROWN, cosmeticBall);
 				state.headItem.clear();
 				state.wornHeadType = null;
-			} else {
-				state.setData(BallClientData.HEAD_BALL_STATE, null);
-				state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
 			}
 		}
 		FashionArmorVisibility.apply(entity, state);

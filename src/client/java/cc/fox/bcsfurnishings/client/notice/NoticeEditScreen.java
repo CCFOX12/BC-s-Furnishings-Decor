@@ -1,6 +1,5 @@
 package cc.fox.bcsfurnishings.client.notice;
 
-import cc.fox.bcsfurnishings.client.mixin.MultiLineEditBoxAccessor;
 import cc.fox.bcsfurnishings.notice.NoticeContent;
 import cc.fox.bcsfurnishings.notice.SaveNoticeDraftPayload;
 import cc.fox.bcsfurnishings.notice.SealNoticePayload;
@@ -11,10 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.MultiLineEditBox;
-import net.minecraft.client.gui.components.MultilineTextField;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,7 +18,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import org.jspecify.annotations.Nullable;
 
 public class NoticeEditScreen extends Screen {
 	private static final int TITLE_WELL = 16;
@@ -33,7 +28,7 @@ public class NoticeEditScreen extends Screen {
 	private final String initialTitle;
 	private final String initialBody;
 	private EditBox titleBox;
-	private MultiLineEditBox bodyBox;
+	private NoticeRichEditBox bodyBox;
 	private Button saveDraft;
 	private Button seal;
 	private Button confirmSeal;
@@ -63,6 +58,7 @@ public class NoticeEditScreen extends Screen {
 	protected void init() {
 		String title = this.titleBox != null ? this.titleBox.getValue() : this.initialTitle;
 		String body = this.bodyBox != null ? this.bodyBox.getValue() : this.initialBody;
+		int bodyCursor = this.bodyBox != null ? this.bodyBox.cursor() : -1;
 		this.cardHeight = NoticePaperGui.cardHeight(this.height);
 		this.cardTop = NoticePaperGui.top(this.height, this.cardHeight);
 		int left = NoticePaperGui.left(this.width);
@@ -114,22 +110,20 @@ public class NoticeEditScreen extends Screen {
 						: "gui.bcs_furnishings.notice_paper.preview.tip"
 		)));
 
-		this.bodyBox = MultiLineEditBox.builder()
-				.setX(this.innerLeft + 3)
-				.setY(this.bodyY + 3)
-				.setPlaceholder(Component.translatable("gui.bcs_furnishings.notice_paper.body"))
-				.setTextColor(NoticePaperGui.TEXT)
-				.setTextShadow(false)
-				.setShowBackground(false)
-				.setShowDecorations(false)
-				.build(
-						this.font,
-						this.innerWidth - 6,
-						this.bodyH - 14,
-						Component.translatable("gui.bcs_furnishings.notice_paper.body")
-				);
+		this.bodyBox = new NoticeRichEditBox(
+				this.font,
+				this.innerLeft + 5,
+				this.bodyY + 3,
+				this.innerWidth - 10,
+				this.bodyH - 14,
+				Component.translatable("gui.bcs_furnishings.notice_paper.body")
+		);
+		this.bodyBox.setTrackX(left + NoticePaperGui.CARD_WIDTH - 11);
 		this.bodyBox.setCharacterLimit(NoticeContent.MAX_BODY);
 		this.bodyBox.setValue(body);
+		if (bodyCursor >= 0) {
+			this.bodyBox.seekCursor(bodyCursor);
+		}
 		this.bodyBox.setValueListener(value -> this.refreshSeal());
 		this.bodyBox.visible = !this.preview;
 		this.addRenderableWidget(this.bodyBox);
@@ -198,9 +192,10 @@ public class NoticeEditScreen extends Screen {
 	}
 
 	private void refreshPreviewPane() {
-		int trackX = this.innerLeft + this.innerWidth - 4;
+		int left = NoticePaperGui.left(this.width);
+		int trackX = left + NoticePaperGui.CARD_WIDTH - 11;
 		int textWidth = Math.max(16, this.innerWidth - 10);
-		this.previewPane.setBounds(this.innerLeft + 4, this.bodyY + 4, textWidth, Math.max(16, this.bodyH - 16), trackX);
+		this.previewPane.setBounds(this.innerLeft + 5, this.bodyY + 4, textWidth, Math.max(16, this.bodyH - 16), trackX);
 		this.previewPane.setLines(NoticeTextFormatter.layout(this.font, currentBody(), textWidth));
 	}
 
@@ -255,91 +250,72 @@ public class NoticeEditScreen extends Screen {
 	}
 
 	private void toggleHeading() {
-		toggleLinePrefix("# ");
+		this.ensureEditing();
+		if (this.bodyBox != null) {
+			this.bodyBox.toggleLinePrefix("# ");
+		}
+		this.afterTool();
 	}
 
 	private void toggleCenter() {
-		toggleLinePrefix(">> ");
+		this.ensureEditing();
+		if (this.bodyBox != null) {
+			this.bodyBox.toggleLinePrefix(">> ");
+		}
+		this.afterTool();
 	}
 
 	private void toggleList() {
-		toggleLinePrefix("- ");
+		this.ensureEditing();
+		if (this.bodyBox != null) {
+			this.bodyBox.toggleLinePrefix("- ");
+		}
+		this.afterTool();
 	}
 
 	private void insertRule() {
-		insertAtCursor("\n---\n");
+		this.ensureEditing();
+		if (this.bodyBox != null) {
+			this.bodyBox.insertDividerRule();
+		}
+		this.afterTool();
 	}
 
 	private void insertBold() {
-		wrapOrInsert("**", "gui.bcs_furnishings.notice_paper.sample_bold");
+		this.ensureEditing();
+		if (this.bodyBox != null) {
+			this.bodyBox.wrapSelectionOrInsert("**", Component.translatable("gui.bcs_furnishings.notice_paper.sample_bold").getString());
+		}
+		this.afterTool();
 	}
 
 	private void insertRed() {
-		wrapOrInsert("==", "gui.bcs_furnishings.notice_paper.sample_red");
+		this.ensureEditing();
+		if (this.bodyBox != null) {
+			this.bodyBox.wrapSelectionOrInsert("==", Component.translatable("gui.bcs_furnishings.notice_paper.sample_red").getString());
+		}
+		this.afterTool();
 	}
 
-	private void wrapOrInsert(String mark, String sampleKey) {
-		MultilineTextField field = textField();
-		if (field == null) {
+	private void ensureEditing() {
+		if (!this.preview) {
 			return;
 		}
-		if (field.hasSelection()) {
-			field.insertText(mark + field.getSelectedText() + mark);
-		} else {
-			field.insertText(mark + Component.translatable(sampleKey).getString() + mark);
+		this.preview = false;
+		if (this.bodyBox != null) {
+			this.bodyBox.visible = true;
+		}
+		if (this.previewButton != null) {
+			this.previewButton.setMessage(Component.translatable("gui.bcs_furnishings.notice_paper.preview"));
+			this.previewButton.setTooltip(Tooltip.create(Component.translatable("gui.bcs_furnishings.notice_paper.preview.tip")));
+		}
+	}
+
+	private void afterTool() {
+		if (this.bodyBox != null) {
+			this.setFocused(this.bodyBox);
 		}
 		this.refreshSeal();
-	}
-
-	private void insertAtCursor(String text) {
-		MultilineTextField field = textField();
-		if (field == null) {
-			return;
-		}
-		field.insertText(text);
-		this.refreshSeal();
-	}
-
-	private void toggleLinePrefix(String prefix) {
-		MultilineTextField field = textField();
-		if (field == null || this.bodyBox == null) {
-			return;
-		}
-		String value = this.bodyBox.getValue();
-		int cursor = field.cursor();
-		int begin = value.lastIndexOf('\n', Math.max(0, cursor - 1)) + 1;
-		if (cursor <= 0) {
-			begin = 0;
-		}
-		int newline = value.indexOf('\n', begin);
-		int end = newline < 0 ? value.length() : newline;
-		String raw = value.substring(begin, end);
-		boolean had = raw.startsWith(prefix);
-		String stripped = stripLinePrefix(raw);
-		String next = had ? stripped : prefix + stripped;
-		this.bodyBox.setValue(value.substring(0, begin) + next + value.substring(end));
-		field.seekCursor(Whence.ABSOLUTE, begin + next.length());
-		this.refreshSeal();
-	}
-
-	private static String stripLinePrefix(String line) {
-		if (line.startsWith("# ")) {
-			return line.substring(2);
-		}
-		if (line.startsWith(">> ")) {
-			return line.substring(3);
-		}
-		if (line.startsWith("- ")) {
-			return line.substring(2);
-		}
-		return line;
-	}
-
-	private @Nullable MultilineTextField textField() {
-		if (this.bodyBox == null) {
-			return null;
-		}
-		return ((MultiLineEditBoxAccessor) this.bodyBox).bcsfurnishings$textField();
 	}
 
 	private String currentTitle() {
@@ -436,7 +412,11 @@ public class NoticeEditScreen extends Screen {
 		if (this.preview && event.button() == 0 && this.previewPane.mouseClicked(event.x(), event.y())) {
 			return true;
 		}
-		return super.mouseClicked(event, doubled);
+		boolean handled = super.mouseClicked(event, doubled);
+		if (!this.preview && this.bodyBox != null && this.getFocused() instanceof InkToolButton) {
+			this.setFocused(this.bodyBox);
+		}
+		return handled;
 	}
 
 	@Override

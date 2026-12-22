@@ -3,16 +3,22 @@
 	"package": "cc.fox.bcsfurnishings.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AbstractContainerMenuTrinketSyncMixin",
 		"AnvilMenuMixin",
 		"ArmorSlotMixin",
 		"BlockStateBaseCraftFreezeMixin",
 		"GrindstoneMenuMixin",
+		"InventoryMenuCosmeticQuickMoveMixin",
+		"JukeboxBlockEntityPlaylistMixin",
+		"JukeboxBlockPlaylistMixin",
 		"JukeboxSongPlayerAccessor",
 		"JukeboxSongPlayerMixin",
 		"LevelCraftFreezeMixin",
+		"LivingEntityTrinketComponentMixin",
 		"PlayerChunkSenderMixin",
 		"SkullBlockEntityAccessor",
 		"SkullBlockEntityMixin",
+		"SlotCosmeticStackMixin",
 		"TrinketSlotCosmeticMixin"
 	],
 	"injectors": {

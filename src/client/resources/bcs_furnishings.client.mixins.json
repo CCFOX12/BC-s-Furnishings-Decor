@@ -3,6 +3,7 @@
 	"package": "cc.fox.bcsfurnishings.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"AbstractContainerMenuLastSlotsAccessor",
 		"AvatarRendererMixin",
 		"ClientLevelAccessor",
 		"CreativeInventoryFashionMixin",
@@ -13,8 +14,7 @@
 		"InventoryScreenFashionMixin",
 		"LevelEventHandlerAccessor",
 		"LevelEventHandlerMixin",
-		"LivingEntityRendererMixin",
-		"MultiLineEditBoxAccessor"
+		"LivingEntityRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -19,8 +19,19 @@ final class NoticeTextFormatter {
 	enum Kind {
 		TEXT,
 		BULLET,
+		BULLET_CONT,
 		DIVIDER,
 		BLANK
+	}
+
+	enum InlineKind {
+		TEXT,
+		MARKER,
+		BOLD,
+		RED
+	}
+
+	record InlineRun(int start, int end, InlineKind kind) {
 	}
 
 	record VisualLine(int height, int extraTop, Align align, Kind kind, FormattedCharSequence text) {
@@ -70,7 +81,7 @@ final class NoticeTextFormatter {
 			for (FormattedCharSequence piece : wrapped) {
 				int extra = heading && first ? 3 : 0;
 				int height = heading ? 13 : 11;
-				Kind kind = bullet ? Kind.BULLET : Kind.TEXT;
+				Kind kind = bullet ? (first ? Kind.BULLET : Kind.BULLET_CONT) : Kind.TEXT;
 				Align align = center ? Align.CENTER : Align.LEFT;
 				lines.add(new VisualLine(height, extra, align, kind, piece));
 				first = false;
@@ -112,10 +123,14 @@ final class NoticeTextFormatter {
 			if (line.kind() == Kind.BULLET) {
 				graphics.fill(left + 1, y + 4, left + 3, y + 6, NoticePaperGui.TEXT);
 				textX = left + 8;
+			} else if (line.kind() == Kind.BULLET_CONT) {
+				textX = left + 8;
 			} else if (line.align() == Align.CENTER) {
 				textX = left + Math.max(0, (width - font.width(line.text())) / 2);
 			}
-			int color = line.kind() == Kind.TEXT || line.kind() == Kind.BULLET ? NoticePaperGui.TEXT : NoticePaperGui.HEADING;
+			int color = line.kind() == Kind.TEXT || line.kind() == Kind.BULLET || line.kind() == Kind.BULLET_CONT
+					? NoticePaperGui.TEXT
+					: NoticePaperGui.HEADING;
 			graphics.drawString(font, line.text(), textX, y, color, false);
 			y += line.height();
 		}
@@ -123,37 +138,63 @@ final class NoticeTextFormatter {
 
 	static Component parseInline(String source) {
 		MutableComponent root = Component.empty();
-		int index = 0;
-		while (index < source.length()) {
+		for (InlineRun run : scanInlineRuns(source, 0)) {
+			String piece = source.substring(run.start(), run.end());
+			switch (run.kind()) {
+				case TEXT -> root.append(Component.literal(piece));
+				case MARKER -> {
+				}
+				case BOLD -> root.append(Component.literal(piece).withStyle(ChatFormatting.BOLD));
+				case RED -> root.append(Component.literal(piece).withStyle(Style.EMPTY
+						.withBold(true)
+						.withColor(NoticePaperGui.rgb(NoticePaperGui.ACCENT))));
+			}
+		}
+		return root;
+	}
+
+	static List<InlineRun> scanInlineRuns(String source, int from) {
+		List<InlineRun> runs = new ArrayList<>();
+		int index = Math.max(0, from);
+		int length = source.length();
+		while (index < length) {
 			int bold = source.indexOf("**", index);
 			int red = source.indexOf("==", index);
 			int next = nextMark(bold, red);
 			if (next < 0) {
-				root.append(Component.literal(source.substring(index)));
+				runs.add(new InlineRun(index, length, InlineKind.TEXT));
 				break;
 			}
-			root.append(Component.literal(source.substring(index, next)));
+			if (next > index) {
+				runs.add(new InlineRun(index, next, InlineKind.TEXT));
+			}
 			if (bold == next) {
 				int close = source.indexOf("**", next + 2);
 				if (close < 0) {
-					root.append(Component.literal(source.substring(next)));
+					runs.add(new InlineRun(next, length, InlineKind.TEXT));
 					break;
 				}
-				root.append(Component.literal(source.substring(next + 2, close)).withStyle(ChatFormatting.BOLD));
+				runs.add(new InlineRun(next, next + 2, InlineKind.MARKER));
+				if (close > next + 2) {
+					runs.add(new InlineRun(next + 2, close, InlineKind.BOLD));
+				}
+				runs.add(new InlineRun(close, close + 2, InlineKind.MARKER));
 				index = close + 2;
 			} else {
 				int close = source.indexOf("==", next + 2);
 				if (close < 0) {
-					root.append(Component.literal(source.substring(next)));
+					runs.add(new InlineRun(next, length, InlineKind.TEXT));
 					break;
 				}
-				root.append(Component.literal(source.substring(next + 2, close)).withStyle(Style.EMPTY
-						.withBold(true)
-						.withColor(NoticePaperGui.rgb(NoticePaperGui.ACCENT))));
+				runs.add(new InlineRun(next, next + 2, InlineKind.MARKER));
+				if (close > next + 2) {
+					runs.add(new InlineRun(next + 2, close, InlineKind.RED));
+				}
+				runs.add(new InlineRun(close, close + 2, InlineKind.MARKER));
 				index = close + 2;
 			}
 		}
-		return root;
+		return runs;
 	}
 
 	private static int nextMark(int bold, int red) {

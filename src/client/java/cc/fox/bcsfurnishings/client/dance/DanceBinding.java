@@ -24,6 +24,18 @@ public final class DanceBinding {
 	public DanceChart chart;
 	double frozenBeat;
 	double prevEffectiveBeat;
+	boolean hasCustomEnterStart;
+	double enterStartX;
+	double enterStartZ;
+	float enterStartYaw;
+	boolean scrambleExit;
+	double exitStartX;
+	double exitStartZ;
+	float exitStartYaw;
+	float prevExitProgress;
+	float currExitProgress;
+	int exitDurationTicks;
+	double prevScrambleFrac;
 
 	DanceBinding(BlockPos homePos) {
 		this.homePos = homePos;

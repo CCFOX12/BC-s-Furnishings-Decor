@@ -13,6 +13,8 @@ final class NoticePaperGui {
 	static final int COUNT = 0xFF8C6B43;
 	static final int HEADING = 0xFF6E2614;
 	static final int ACCENT = 0xFF9E2A2B;
+	static final int MARKER = 0xFFB89F74;
+	static final int CARET = 0xFF4A2A14;
 
 	static int rgb(int argb) {
 		return argb & 0xFFFFFF;

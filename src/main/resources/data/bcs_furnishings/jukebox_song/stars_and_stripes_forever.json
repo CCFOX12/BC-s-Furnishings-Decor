@@ -1,0 +1,8 @@
+{
+  "comparator_output": 7,
+  "description": {
+    "translate": "jukebox_song.bcs_furnishings.stars_and_stripes_forever"
+  },
+  "length_in_seconds": 235.826667,
+  "sound_event": "bcs_furnishings:music_disc.stars_and_stripes_forever"
+}

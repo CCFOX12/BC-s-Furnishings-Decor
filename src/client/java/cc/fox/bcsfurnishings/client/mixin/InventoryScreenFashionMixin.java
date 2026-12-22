@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Survival inventory hide-armor button, parked on the helmet slot's right.
+ * Survival inventory hide-armor button, parked on the player preview's top-right.
  * Fashion pages / gacha stay hidden; {@code FashionShipping.VISIBLE} is unused here.
  */
 @Mixin(InventoryScreen.class)

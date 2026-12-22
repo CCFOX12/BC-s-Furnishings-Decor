@@ -20,6 +20,23 @@ public final class DanceStyles {
 	public static final String FESTIVE_GROOVE = "festive_groove";
 	public static final String PAIR_SWAP = "pair_swap";
 	public static final String STAR_BOUNCE = "star_bounce";
+	public static final String POP_SHIMMY = "pop_shimmy";
+	public static final String SLEIGH_CAROUSEL = "sleigh_carousel";
+	public static final String SLEIGH_CAROUSEL_CCW = "sleigh_carousel_ccw";
+	public static final String CELTIC_WALTZ = "celtic_waltz";
+	public static final String CELTIC_WALTZ_CCW = "celtic_waltz_ccw";
+	public static final String AURORA_BLOOM = "aurora_bloom";
+	public static final String RETRO_SIDESTEP = "retro_sidestep";
+	public static final String HEARTBREAK_TURN = "heartbreak_turn";
+	public static final String DISCO_PULSE = "disco_pulse";
+	public static final String DISCO_HUSTLE = "disco_hustle";
+	public static final String PARADE_FANFARE = "parade_fanfare";
+	public static final String PARADE_MARCH = "parade_march";
+	public static final String PARADE_STRUT = "parade_strut";
+	public static final String PARADE_STOPTIME = "parade_stoptime";
+	public static final String PARADE_BANJO_SOLO = "parade_banjo_solo";
+	public static final String PARADE_FINALE = "parade_finale";
+	public static final String PARADE_SWAY_WALK = "parade_sway_walk";
 
 	private static final Map<String, DanceStyle> BY_ID = Map.ofEntries(
 			Map.entry(CAMPFIRE_RING, new CampfireRingStyle(1)),
@@ -35,7 +52,24 @@ public final class DanceStyles {
 			Map.entry(JINGLE_WAVE, new JingleWaveStyle()),
 			Map.entry(FESTIVE_GROOVE, new FestiveGrooveStyle()),
 			Map.entry(PAIR_SWAP, new PairSwapStyle()),
-			Map.entry(STAR_BOUNCE, new StarBounceStyle())
+			Map.entry(STAR_BOUNCE, new StarBounceStyle()),
+			Map.entry(POP_SHIMMY, new PopShimmyStyle()),
+			Map.entry(SLEIGH_CAROUSEL, new SleighCarouselStyle(1)),
+			Map.entry(SLEIGH_CAROUSEL_CCW, new SleighCarouselStyle(-1)),
+			Map.entry(CELTIC_WALTZ, new CelticWaltzStyle(1)),
+			Map.entry(CELTIC_WALTZ_CCW, new CelticWaltzStyle(-1)),
+			Map.entry(AURORA_BLOOM, new AuroraBloomStyle()),
+			Map.entry(RETRO_SIDESTEP, new RetroSidestepStyle()),
+			Map.entry(HEARTBREAK_TURN, new HeartbreakTurnStyle()),
+			Map.entry(DISCO_PULSE, new DiscoPulseStyle()),
+			Map.entry(DISCO_HUSTLE, new DiscoHustleStyle()),
+			Map.entry(PARADE_FANFARE, new ParadeFanfareStyle()),
+			Map.entry(PARADE_MARCH, new ParadeMarchStyle()),
+			Map.entry(PARADE_STRUT, new ParadeStrutStyle()),
+			Map.entry(PARADE_STOPTIME, new ParadeStopTimeStyle()),
+			Map.entry(PARADE_BANJO_SOLO, new ParadeBanjoSoloStyle()),
+			Map.entry(PARADE_FINALE, new ParadeFinaleStyle()),
+			Map.entry(PARADE_SWAY_WALK, new ParadeSwayWalkStyle())
 	);
 	private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 	private static volatile boolean bootstrapped;

@@ -1,0 +1,8 @@
+{
+  "comparator_output": 8,
+  "description": {
+    "translate": "jukebox_song.bcs_furnishings.last_christmas"
+  },
+  "length_in_seconds": 269.000000,
+  "sound_event": "bcs_furnishings:music_disc.last_christmas"
+}

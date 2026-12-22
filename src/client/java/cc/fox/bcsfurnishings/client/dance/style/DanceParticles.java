@@ -76,13 +76,21 @@ final class DanceParticles {
 	}
 
 	static void note(ClientLevel level, DanceBinding binding, long bar, double theta) {
+		note(level, binding, bar, DanceMotionProfile.ORBIT_RADIUS, theta);
+	}
+
+	static void note(ClientLevel level, DanceBinding binding, long bar, double radius, double theta) {
 		long h = DanceMotionProfile.mix64(binding.jukeboxPos.asLong(), bar ^ (long) binding.homeSlot);
-		Vec3 base = ringWorldPos(binding, theta);
+		Vec3 base = ringWorldPos(binding, radius, theta);
 		double color = ((h >>> 16) & 23L) / 24.0;
 		level.addParticle(ParticleTypes.NOTE, base.x, base.y + 0.55, base.z, color, 0.0, 0.0);
 	}
 
 	static void noteIfHashed(ClientLevel level, DanceBinding binding, long bar, double theta) {
+		noteIfHashed(level, binding, bar, DanceMotionProfile.ORBIT_RADIUS, theta);
+	}
+
+	static void noteIfHashed(ClientLevel level, DanceBinding binding, long bar, double radius, double theta) {
 		long hash = DanceMotionProfile.mix64(binding.jukeboxPos.asLong(), bar);
 		int count = 1 + (int) ((hash >>> 1) & 1L);
 		int slotA = Math.floorMod((int) hash, 8);
@@ -90,12 +98,35 @@ final class DanceParticles {
 		if (binding.homeSlot != slotA && !(count == 2 && binding.homeSlot == slotB)) {
 			return;
 		}
-		note(level, binding, bar, theta);
+		note(level, binding, bar, radius, theta);
 	}
 
 	static void endRod(ClientLevel level, DanceBinding binding, double radius, double theta, double yOffset, double vy) {
 		Vec3 base = ringWorldPos(binding, radius, theta);
 		level.addParticle(ParticleTypes.END_ROD, base.x, base.y + yOffset, base.z, 0.0, vy, 0.0);
+	}
+
+	static void heart(ClientLevel level, DanceBinding binding, double radius, double theta, double yOffset) {
+		Vec3 base = ringWorldPos(binding, radius, theta);
+		level.addParticle(ParticleTypes.HEART, base.x, base.y + yOffset, base.z, 0.0, DanceMotionProfile.HEART_VY, 0.0);
+	}
+
+	static void snowflake(ClientLevel level, DanceBinding binding, double radius, double theta, double yOffset, double vy) {
+		Vec3 base = ringWorldPos(binding, radius, theta);
+		long mix = DanceMotionProfile.mix64(binding.jukeboxPos.asLong(), binding.homeSlot);
+		double ox = (((mix) & 0xFF) / 255.0 - 0.5) * DanceMotionProfile.SNOWFLAKE_JITTER;
+		double oz = (((mix >> 8) & 0xFF) / 255.0 - 0.5) * DanceMotionProfile.SNOWFLAKE_JITTER;
+		level.addParticle(ParticleTypes.SNOWFLAKE, base.x + ox, base.y + yOffset, base.z + oz, 0.0, vy, 0.0);
+	}
+
+	static void spark(ClientLevel level, DanceBinding binding, double radius, double theta, double yOffset) {
+		Vec3 base = ringWorldPos(binding, radius, theta);
+		level.addParticle(ParticleTypes.ELECTRIC_SPARK, base.x, base.y + yOffset, base.z, 0.0, DanceMotionProfile.SPARK_VY, 0.0);
+	}
+
+	static void firework(ClientLevel level, DanceBinding binding, double radius, double theta, double yOffset, double vy) {
+		Vec3 base = ringWorldPos(binding, radius, theta);
+		level.addParticle(ParticleTypes.FIREWORK, base.x, base.y + yOffset, base.z, 0.0, vy, 0.0);
 	}
 
 	static boolean picked(DanceBinding binding, long bar, int minCount, int maxCount) {

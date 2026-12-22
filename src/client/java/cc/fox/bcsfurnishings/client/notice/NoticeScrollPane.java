@@ -47,7 +47,7 @@ final class NoticeScrollPane {
 
 	boolean over(double mouseX, double mouseY) {
 		return mouseX >= this.left
-				&& mouseX < this.left + this.width + 8
+				&& mouseX <= this.trackX + 4
 				&& mouseY >= this.top
 				&& mouseY < this.top + this.height;
 	}

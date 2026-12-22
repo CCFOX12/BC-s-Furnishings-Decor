@@ -111,6 +111,186 @@ public final class DanceMotionProfile {
 	public static final double STAR_IDLE_TILT_SCALE = 0.4;
 	public static final double STAR_NOD_DEG = 7.0;
 
+	public static final double HEART_VY = 0.02;
+	public static final double SPARK_VY = 0.02;
+	public static final double SNOWFLAKE_JITTER = 0.06;
+
+	public static final double POP_SHIMMY_BACK_HOP = 0.30;
+	public static final double POP_SHIMMY_DOWN_HOP = 0.12;
+	public static final double POP_SHIMMY_SPIN_DEG = 34.0;
+	public static final double POP_SHIMMY_ROLL_DEG = 14.0;
+	public static final double POP_SHIMMY_PITCH_DEG = 5.0;
+	public static final double POP_SHIMMY_IN_AMP = 0.08;
+	public static final double POP_SHIMMY_DOWN_ROLL_DEG = 7.0;
+	public static final double POP_SHIMMY_OUT_AMP = 0.04;
+	public static final double POP_SHIMMY_HEART_Y = 0.62;
+
+	public static final double SLEIGH_STRONG_HOP = 0.20;
+	public static final double SLEIGH_WEAK_HOP = 0.12;
+	public static final double SLEIGH_ROLL_DEG = 10.0;
+	public static final double SLEIGH_LEAN_DEG = 7.0;
+	public static final double SLEIGH_SPIN_DEG = 12.0;
+	public static final double SLEIGH_PITCH_DEG = 5.0;
+	public static final double SLEIGH_STRONG_RADIAL = 0.04;
+	public static final double SLEIGH_WEAK_RADIAL = -0.03;
+	public static final double SLEIGH_FIREWORK_Y = 0.36;
+	public static final double SLEIGH_FIREWORK_VY = 0.02;
+
+	public static final double CELTIC_GLIDE_RADIAL = 0.08;
+	public static final double CELTIC_HOLD_RADIAL = 0.07;
+	public static final double CELTIC_GLIDE_HOP_0 = 0.09;
+	public static final double CELTIC_GLIDE_HOP_WEAK = 0.03;
+	public static final double CELTIC_GLIDE_SY_0 = 0.05;
+	public static final double CELTIC_GLIDE_SY_WEAK = 0.025;
+	public static final double CELTIC_ROLL_DEG = 7.0;
+	public static final double CELTIC_SPIN_DEG = 10.0;
+	public static final double CELTIC_LEAN_DEG = 4.0;
+	public static final double CELTIC_GLIDE_PITCH_DEG = 4.0;
+	public static final double CELTIC_HOLD_HOP = 0.06;
+	public static final double CELTIC_HOLD_SY = 0.04;
+	public static final double CELTIC_HOLD_PITCH_DEG = 6.0;
+	public static final double CELTIC_SNOW_Y = 0.46;
+	public static final double CELTIC_SNOW_VY = -0.012;
+	public static final double CELTIC_GLOW_Y = 0.44;
+	public static final double CELTIC_GLOW_VY = 0.014;
+
+	public static final double AURORA_RADIAL_AMP = 0.18;
+	public static final double AURORA_STRONG_HOP = 0.15;
+	public static final double AURORA_PASSIVE_HOP = 0.04;
+	public static final double AURORA_WEAK_HOP = 0.04;
+	public static final double AURORA_ACTIVE_SY = 0.06;
+	public static final double AURORA_PASSIVE_SY = 0.03;
+	public static final double AURORA_WEAK_SY = 0.03;
+	public static final double AURORA_ACTIVE_PITCH_DEG = 7.0;
+	public static final double AURORA_PASSIVE_PITCH_DEG = 5.0;
+	public static final double AURORA_ROLL_DEG = 6.0;
+	public static final double AURORA_WEAK_ROLL_DEG = 5.0;
+	public static final double AURORA_SNOW_Y = 0.52;
+	public static final double AURORA_SNOW_VY = -0.014;
+	public static final double AURORA_GLOW_Y = 0.45;
+	public static final double AURORA_GLOW_VY = 0.015;
+
+	public static final double RETRO_SNARE_HOP = 0.22;
+	public static final double RETRO_KICK_HOP = 0.07;
+	public static final double RETRO_STEP_DEG = 15.0;
+	public static final double RETRO_LEAN_DEG = 11.0;
+	public static final double RETRO_SPIN_DEG = 14.0;
+	public static final double RETRO_NOD_DEG = 7.0;
+	public static final double RETRO_RADIAL_AMP = 0.09;
+	public static final double RETRO_SPARK_Y = 0.52;
+
+	public static final double DISCO_PULSE_SNARE_HOP = 0.15;
+	public static final double DISCO_PULSE_KICK_HOP = 0.09;
+	public static final double DISCO_PULSE_SNARE_ROLL_DEG = 14.0;
+	public static final double DISCO_PULSE_KICK_ROLL_DEG = 9.0;
+	public static final double DISCO_PULSE_SNARE_SPIN_DEG = 22.0;
+	public static final double DISCO_PULSE_KICK_SPIN_DEG = 12.0;
+	public static final double DISCO_PULSE_SNARE_PITCH_DEG = 7.0;
+	public static final double DISCO_PULSE_KICK_PITCH_DEG = 5.0;
+	public static final double DISCO_PULSE_STEP_DEG = 5.0;
+	public static final double DISCO_PULSE_SNARE_RADIAL = -0.06;
+	public static final double DISCO_PULSE_KICK_RADIAL = 0.04;
+	public static final double DISCO_PULSE_SPARK_Y = 0.48;
+
+	public static final double DISCO_HUSTLE_IN1 = 0.14;
+	public static final double DISCO_HUSTLE_IN2 = 0.24;
+	public static final double DISCO_HUSTLE_OUT_MID = 0.17;
+	public static final double DISCO_HUSTLE_HOP_1 = 0.13;
+	public static final double DISCO_HUSTLE_HOP_2 = 0.16;
+	public static final double DISCO_HUSTLE_HOP_3 = 0.19;
+	public static final double DISCO_HUSTLE_HOP_4 = 0.15;
+	public static final double DISCO_HUSTLE_ROLL_1_DEG = 11.0;
+	public static final double DISCO_HUSTLE_ROLL_2_DEG = 13.0;
+	public static final double DISCO_HUSTLE_ROLL_4_DEG = 10.0;
+	public static final double DISCO_HUSTLE_PITCH_1_DEG = 5.0;
+	public static final double DISCO_HUSTLE_PITCH_2_DEG = 4.0;
+	public static final double DISCO_HUSTLE_PITCH_3_DEG = 6.0;
+	public static final double DISCO_HUSTLE_PITCH_4_DEG = 6.0;
+	public static final double DISCO_HUSTLE_TWIST_DEG = 18.0;
+	public static final double DISCO_HUSTLE_SPARK_Y = 0.50;
+	public static final double DISCO_HUSTLE_FIREWORK_Y = 0.42;
+	public static final double DISCO_HUSTLE_FIREWORK_VY = 0.02;
+
+	public static final double HEARTBREAK_OUT_U = 0.22;
+	public static final double HEARTBREAK_HOLD_END = 0.76;
+	public static final double HEARTBREAK_OUT_HOP = 0.22;
+	public static final double HEARTBREAK_RETURN_HOP = 0.26;
+	public static final double HEARTBREAK_OUT_RADIAL = 0.22;
+	public static final double HEARTBREAK_SWAY_BREATH = 0.045;
+	public static final double HEARTBREAK_ROLL_DEG = 10.0;
+	public static final double HEARTBREAK_HOLD_PITCH_DEG = 7.0;
+	public static final double HEARTBREAK_RETURN_PITCH_DEG = 6.0;
+	public static final double HEARTBREAK_HEART_Y = 0.65;
+
+	public static final double PARADE_INNER_RADIUS = 1.45;
+	public static final double PARADE_OUTER_RADIUS = 2.35;
+	public static final double PARADE_ROW_GAP_RAD = Math.toRadians(40.0);
+	public static final double PARADE_FACING_CW = Math.PI / 2.0;
+	public static final double PARADE_REST_BREATH = 0.025;
+	public static final double PARADE_SWAY_HOP = 0.035;
+	public static final double PARADE_SWAY_SY = 0.04;
+	public static final double PARADE_SWAY_ROLL_DEG = 13.0;
+	public static final double PARADE_SWAY_SPIN_DEG = 9.0;
+	public static final double PARADE_SWAY_PITCH_DEG = 3.5;
+	public static final double PARADE_STRUT_LANE_SPIN_DEG = 8.0;
+
+	public static final double PARADE_FANFARE_HOP = 0.16;
+	public static final double PARADE_FANFARE_ROLL_DEG = 11.0;
+	public static final double PARADE_FANFARE_PITCH_DEG = 6.0;
+	public static final double PARADE_FANFARE_SALUTE_SY = 0.04;
+	public static final double PARADE_FANFARE_SALUTE_PITCH_DEG = 4.0;
+	public static final double PARADE_FANFARE_FIREWORK_Y = 0.45;
+	public static final double PARADE_FANFARE_FIREWORK_VY = 0.02;
+	public static final double PARADE_FANFARE_SPARK_Y = 0.50;
+
+	public static final double PARADE_MARCH_STRONG_HOP = 0.13;
+	public static final double PARADE_MARCH_WEAK_HOP = 0.08;
+	public static final double PARADE_MARCH_ROLL_DEG = 12.0;
+	public static final double PARADE_MARCH_STRONG_PITCH_DEG = 5.5;
+	public static final double PARADE_MARCH_WEAK_PITCH_DEG = 3.0;
+	public static final double PARADE_MARCH_SPIN_DEG = 9.0;
+
+	public static final double PARADE_STRUT_STRONG_HOP = 0.19;
+	public static final double PARADE_STRUT_WEAK_HOP = 0.12;
+	public static final double PARADE_STRUT_RADIUS_AMP = 0.08;
+	public static final double PARADE_STRUT_ROLL_DEG = 15.0;
+	public static final double PARADE_STRUT_SPIN_DEG = 14.0;
+	public static final double PARADE_STRUT_STRONG_PITCH_DEG = 6.5;
+	public static final double PARADE_STRUT_WEAK_PITCH_DEG = 4.0;
+	public static final double PARADE_STRUT_SPARK_Y = 0.48;
+
+	public static final double PARADE_STOP_HOP_0 = 0.19;
+	public static final double PARADE_STOP_HOP_1 = 0.15;
+	public static final double PARADE_STOP_ROLL_DEG = 12.0;
+	public static final double PARADE_STOP_PITCH_DEG = 7.0;
+	public static final double PARADE_STOP_SPIN_DEG = 10.0;
+	public static final double PARADE_STOP_SALUTE_SY = 0.045;
+	public static final double PARADE_STOP_SALUTE_PITCH_DEG = 6.0;
+	public static final double PARADE_STOP_GLANCE_DEG = 18.0;
+
+	public static final double PARADE_BANJO_OUTER_OUT = 0.22;
+	public static final double PARADE_BANJO_INNER_IN = 0.18;
+	public static final double PARADE_BANJO_STRONG_HOP = 0.17;
+	public static final double PARADE_BANJO_WEAK_HOP = 0.11;
+	public static final double PARADE_BANJO_ROLL_DEG = 20.0;
+	public static final double PARADE_BANJO_TURN_DEG = 22.0;
+	public static final double PARADE_BANJO_STRUM_SPIN_DEG = 17.0;
+	public static final double PARADE_BANJO_PITCH_DEG = 9.0;
+	public static final double PARADE_BANJO_COMPANION_HOP = 0.025;
+	public static final double PARADE_BANJO_COMPANION_SY = 0.035;
+	public static final double PARADE_BANJO_COMPANION_ROLL_DEG = 11.0;
+	public static final double PARADE_BANJO_COMPANION_SPIN_DEG = 8.0;
+	public static final double PARADE_BANJO_COMPANION_PITCH_DEG = 3.0;
+
+	public static final double PARADE_FINALE_STRONG_HOP = 0.21;
+	public static final double PARADE_FINALE_WEAK_HOP = 0.14;
+	public static final double PARADE_FINALE_OUTER_RADIAL = 0.09;
+	public static final double PARADE_FINALE_INNER_RADIAL = 0.05;
+	public static final double PARADE_FINALE_TWIRL_PITCH_DEG = 6.0;
+	public static final double PARADE_FINALE_FIREWORK_Y = 0.48;
+	public static final double PARADE_FINALE_FIREWORK_VY = 0.025;
+	public static final double PARADE_FINALE_SPARK_Y = 0.50;
+
 	/** Slot 0 = north, clockwise. Claim homes only, not orbit radius. */
 	public static final int[] HOME_DX = {0, 1, 1, 1, 0, -1, -1, -1};
 	public static final int[] HOME_DZ = {-1, -1, 0, 1, 1, 1, 0, -1};
