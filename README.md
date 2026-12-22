@@ -32,7 +32,7 @@
 - **扭蛋机**：欧欧币点机弹出扭蛋，放下打破才开奖。欧欧币用 8 个钻石围任意头颅合成，也可能从不详宝库、钓鱼宝藏、考古里额外掉到。
 - **告示纸**：纸和墨囊合成。手里写完锁定，再贴到墙上给别人看。
 - **木匠工艺 / 石匠工艺**：八种不同木板或石料围一颗下界之星，做成附魔书。副手拿附过的斧或镐，可以改原版建筑件的连接状态。
-- **玩家雕像**（实验）：切石机用玩家头做成粗臂或细臂雕像，染料开颜色通道。
+- **玩家雕像**（实验）：切石机用玩家头做成粗臂或细臂雕像。染料叠色、姿势、盔甲和手持物都能改；不算卖点。
 - **头颅生成器**：创造栏功能方块。只有 OP 能写正版玩家名，红石弹出该玩家的头。
 
 时装代码还在，这一版不对玩家开放。背包里头盔槽旁边可以开关真盔甲显示。
@@ -91,7 +91,7 @@ Authors: BCS23, CCFOXCOM. Models: AaBo duck.
 - **Gacha machine** — spend an OO Coin to eject a capsule; place it and break it to roll. Craft coins with eight diamonds around any skull, or find extras in ominous vaults, fishing treasure, and archaeology.
 - **Notice paper** — craft with paper and an ink sac, write it in hand, lock it, then stick it on a wall.
 - **Carpentry / Masonry** — eight different planks or stones around a nether star make an enchanted book. An enchanted axe or pickaxe in the off-hand can change vanilla building-block connections.
-- **Player statues** (experimental) — stonecut a player head into a wide-arm or slim-arm statue. Dyes unlock color channels.
+- **Player statues** (experimental) — stonecut a player head into a wide-arm or slim-arm statue. Dyes, poses, armor, and held items can be changed. Not a sellable feature.
 - **Head generator** — creative utility block. Operators can set a Java edition player name; redstone ejects that player’s head.
 
 Fashion items exist in the codebase but are hidden in this release. Survival/creative inventory has a helmet-slot button that toggles real armor visibility.

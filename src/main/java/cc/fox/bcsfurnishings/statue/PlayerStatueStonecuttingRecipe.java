@@ -28,6 +28,7 @@ public class PlayerStatueStonecuttingRecipe extends StonecutterRecipe {
 		if (PlayerStatueBlocks.isStatue(in)) {
 			out.set(PlayerStatueComponents.DYES, in.getOrDefault(PlayerStatueComponents.DYES, StatueDyes.NONE));
 			out.set(PlayerStatueComponents.POSE, in.getOrDefault(PlayerStatueComponents.POSE, PlayerStatuePoses.DEFAULT));
+			out.set(PlayerStatueComponents.GLOWING, in.getOrDefault(PlayerStatueComponents.GLOWING, false));
 			Component customName = in.get(DataComponents.CUSTOM_NAME);
 			if (customName != null) {
 				out.set(DataComponents.CUSTOM_NAME, customName);
@@ -35,6 +36,7 @@ public class PlayerStatueStonecuttingRecipe extends StonecutterRecipe {
 		} else {
 			out.set(PlayerStatueComponents.DYES, StatueDyes.NONE);
 			out.set(PlayerStatueComponents.POSE, PlayerStatuePoses.DEFAULT);
+			out.set(PlayerStatueComponents.GLOWING, false);
 		}
 		return out;
 	}

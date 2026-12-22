@@ -1,20 +1,5 @@
 {
   "variants": {
-    "facing=north,half=lower,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=south,half=lower,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=west,half=lower,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=east,half=lower,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=north,half=upper,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=south,half=upper,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=west,half=upper,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=east,half=upper,waterlogged=false": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=north,half=lower,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=south,half=lower,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=west,half=lower,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=east,half=lower,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=north,half=upper,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=south,half=upper,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=west,half=upper,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" },
-    "facing=east,half=upper,waterlogged=true": { "model": "bcs_furnishings:block/player_statue" }
+    "": { "model": "bcs_furnishings:block/player_statue" }
   }
 }

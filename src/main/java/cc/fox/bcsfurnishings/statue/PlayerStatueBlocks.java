@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.statue;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
+import cc.fox.bcsfurnishings.decor.DecorBlocks;
 import cc.fox.bcsfurnishings.headgenerator.HeadGeneratorBlocks;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -73,6 +74,7 @@ public final class PlayerStatueBlocks {
 						.sound(SoundType.STONE)
 						.strength(1.5F)
 						.noOcclusion()
+						.lightLevel(state -> state.getValue(PlayerStatueBlock.LIT) ? DecorBlocks.FAIRY_LIGHT_LEVEL : 0)
 						.pushReaction(PushReaction.BLOCK)
 						.isSuffocating((state, getter, pos) -> false)
 						.isViewBlocking((state, getter, pos) -> false)
@@ -87,6 +89,7 @@ public final class PlayerStatueBlocks {
 				.stacksTo(1)
 				.component(PlayerStatueComponents.DYES, StatueDyes.NONE)
 				.component(PlayerStatueComponents.POSE, PlayerStatuePoses.DEFAULT)
+				.component(PlayerStatueComponents.GLOWING, false)
 				.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.PROFILE, true))
 		));
 	}

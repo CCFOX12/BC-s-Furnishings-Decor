@@ -65,14 +65,14 @@ public final class PlayerStatueSkinCache {
 	public static Identifier textureFor(@Nullable ResolvableProfile profile, StatueDyes dyes, boolean slim) {
 		if (profile == null) {
 			Identifier vanilla = slim ? ALEX : STEVE;
-			if (dyes.all()) {
+			if (dyes.isOriginalRgb()) {
 				return vanilla;
 			}
 			return bakeAndCache("vanilla:" + vanilla + "|" + dyeKey(dyes), vanilla, dyes);
 		}
 		Identifier cached = ClientSkinCache.textureId(profile.partialProfile().id());
 		if (cached != null) {
-			if (dyes.all()) {
+			if (dyes.isOriginalRgb()) {
 				return cached;
 			}
 			return bakeAndCache("cached:" + profile.partialProfile().id() + "|" + dyeKey(dyes), cached, dyes);
@@ -81,7 +81,7 @@ public final class PlayerStatueSkinCache {
 		if (skin == null) {
 			return TEMPLATE;
 		}
-		if (dyes.all()) {
+		if (dyes.isOriginalRgb()) {
 			return skin.body().texturePath();
 		}
 		return bakeAndCache(skin.body().id() + "|" + dyeKey(dyes), skin.body(), dyes);
@@ -142,7 +142,7 @@ public final class PlayerStatueSkinCache {
 	}
 
 	private static String dyeKey(StatueDyes dyes) {
-		return dyes.red() + "|" + dyes.green() + "|" + dyes.blue();
+		return dyes.cacheKey();
 	}
 
 	private static @Nullable PlayerSkin skinOf(ResolvableProfile profile) {

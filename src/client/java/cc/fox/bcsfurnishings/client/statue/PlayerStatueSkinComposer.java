@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.item.DyeColor;
 import org.jspecify.annotations.Nullable;
 
 public final class PlayerStatueSkinComposer {
@@ -47,31 +48,84 @@ public final class PlayerStatueSkinComposer {
 		if (source == null) {
 			return null;
 		}
-		if (dyes.all()) {
+		if (dyes.isOriginalRgb()) {
 			return source;
 		}
 		NativeImage dest = new NativeImage(SKIN, SKIN, true);
+		if (!dyes.any()) {
+			for (int y = 0; y < SKIN; y++) {
+				for (int x = 0; x < SKIN; x++) {
+					dest.setPixel(x, y, grayscale(source.getPixel(x, y)));
+				}
+			}
+			overlayAndesite(dest);
+			source.close();
+			return dest;
+		}
+		if (dyes.isPartialRgb()) {
+			boolean red = dyes.hasChannel(DyeColor.RED);
+			boolean green = dyes.hasChannel(DyeColor.GREEN);
+			boolean blue = dyes.hasChannel(DyeColor.BLUE);
+			for (int y = 0; y < SKIN; y++) {
+				for (int x = 0; x < SKIN; x++) {
+					int pixel = source.getPixel(x, y);
+					int alpha = ARGB.alpha(pixel);
+					int sourceRed = ARGB.red(pixel);
+					int sourceGreen = ARGB.green(pixel);
+					int sourceBlue = ARGB.blue(pixel);
+					int luma = luma(sourceRed, sourceGreen, sourceBlue);
+					dest.setPixel(x, y, ARGB.color(
+							alpha,
+							red ? sourceRed : luma,
+							green ? sourceGreen : luma,
+							blue ? sourceBlue : luma
+					));
+				}
+			}
+			source.close();
+			return dest;
+		}
+		int mixRgb = dyes.mixedDiffuseRgb();
+		float strength = dyes.tintStrength();
+		float mixRed = ARGB.red(mixRgb) / 255.0F;
+		float mixGreen = ARGB.green(mixRgb) / 255.0F;
+		float mixBlue = ARGB.blue(mixRgb) / 255.0F;
 		for (int y = 0; y < SKIN; y++) {
 			for (int x = 0; x < SKIN; x++) {
 				int pixel = source.getPixel(x, y);
 				int alpha = ARGB.alpha(pixel);
-				int red = ARGB.red(pixel);
-				int greenChannel = ARGB.green(pixel);
-				int blue = ARGB.blue(pixel);
-				int luma = Math.clamp(Math.round(0.299F * red + 0.587F * greenChannel + 0.114F * blue), 0, 255);
+				if (alpha == 0) {
+					dest.setPixel(x, y, pixel);
+					continue;
+				}
+				int sourceRed = ARGB.red(pixel);
+				int sourceGreen = ARGB.green(pixel);
+				int sourceBlue = ARGB.blue(pixel);
+				float luma = 0.299F * sourceRed + 0.587F * sourceGreen + 0.114F * sourceBlue;
 				dest.setPixel(x, y, ARGB.color(
 						alpha,
-						dyes.red() ? red : luma,
-						dyes.green() ? greenChannel : luma,
-						dyes.blue() ? blue : luma
+						channel(luma, luma * mixRed, strength),
+						channel(luma, luma * mixGreen, strength),
+						channel(luma, luma * mixBlue, strength)
 				));
 			}
 		}
-		if (!dyes.any()) {
-			overlayAndesite(dest);
-		}
 		source.close();
 		return dest;
+	}
+
+	private static int grayscale(int pixel) {
+		int alpha = ARGB.alpha(pixel);
+		int luma = luma(ARGB.red(pixel), ARGB.green(pixel), ARGB.blue(pixel));
+		return ARGB.color(alpha, luma, luma, luma);
+	}
+
+	private static int luma(int red, int green, int blue) {
+		return Math.clamp(Math.round(0.299F * red + 0.587F * green + 0.114F * blue), 0, 255);
+	}
+
+	private static int channel(float luma, float tinted, float strength) {
+		return Math.clamp(Math.round(luma + (tinted - luma) * strength), 0, 255);
 	}
 
 	private static void overlayAndesite(NativeImage dest) {

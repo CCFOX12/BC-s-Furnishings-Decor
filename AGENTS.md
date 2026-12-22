@@ -39,6 +39,7 @@
 - 不要把烟花发射器接回模组。源码在本机 `已删除文件/`（不进 Git）。
 - 家具（椅桌收纳厨房）等 `开发流程/13` 离开，入口是 `开发流程/06`。彩灯和展示台已经做了，走 `开发流程/20`，不是 06。
 - 舞会：不要把自定义碟推进原版 `playingJukeboxSongs` 当舞会状态机；不要把 `DanceManager` 的区块检查改回已删除的 `hasChunkAt`。
+- 雕像盔甲图集必须 `AtlasIds.ARMOR_TRIMS`，不要 `Sheets.ARMOR_TRIMS_SHEET`。6 格装备只在 BE，不进物品组件。专属装备 GUI 还没做，先读仓库根 `audit_statue_gui.md`。
 - 提交不要写 `Co-authored-by: Cursor`。不要 `git push --force`。用户没说提交就不要 commit。
 - 密钥不准写进 `memory/`。
 

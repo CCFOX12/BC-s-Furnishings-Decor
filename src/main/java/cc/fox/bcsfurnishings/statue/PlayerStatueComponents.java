@@ -10,6 +10,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 public final class PlayerStatueComponents {
 	public static DataComponentType<StatueDyes> DYES;
 	public static DataComponentType<Integer> POSE;
+	public static DataComponentType<Boolean> GLOWING;
 
 	private PlayerStatueComponents() {
 	}
@@ -30,6 +31,15 @@ public final class PlayerStatueComponents {
 				DataComponentType.<Integer>builder()
 						.persistent(Codec.INT)
 						.networkSynchronized(ByteBufCodecs.VAR_INT)
+						.cacheEncoding()
+						.build()
+		);
+		GLOWING = Registry.register(
+				BuiltInRegistries.DATA_COMPONENT_TYPE,
+				BcsFurnishings.id("statue_glowing"),
+				DataComponentType.<Boolean>builder()
+						.persistent(Codec.BOOL)
+						.networkSynchronized(ByteBufCodecs.BOOL)
 						.cacheEncoding()
 						.build()
 		);

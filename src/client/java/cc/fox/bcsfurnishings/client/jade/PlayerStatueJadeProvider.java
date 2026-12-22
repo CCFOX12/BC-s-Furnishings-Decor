@@ -43,6 +43,12 @@ public enum PlayerStatueJadeProvider implements IBlockComponentProvider {
 		if (!tooltip.replace(JadeIds.CORE_OBJECT_NAME, name)) {
 			tooltip.add(0, name, JadeIds.CORE_OBJECT_NAME);
 		}
-		PlayerStatueTooltips.appendJade(blockEntity.getProfile(), blockEntity.getDyes(), slim, tooltip::add);
+		PlayerStatueTooltips.appendJade(
+				blockEntity.getProfile(),
+				blockEntity.getDyes(),
+				slim,
+				blockEntity.isGlowing(),
+				tooltip::add
+		);
 	}
 }

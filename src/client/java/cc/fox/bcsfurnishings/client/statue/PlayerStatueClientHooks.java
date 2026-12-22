@@ -15,12 +15,13 @@ public final class PlayerStatueClientHooks {
 
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> PlayerStatueSkinCache.tick());
-		BlockEntityRenderers.register(PlayerStatueBlocks.BLOCK_ENTITY, context -> new PlayerStatueBlockRenderer<>());
+		BlockEntityRenderers.register(PlayerStatueBlocks.BLOCK_ENTITY, PlayerStatueBlockRenderer::new);
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(
 				BcsFurnishings.id("statue_skins"),
 				(ResourceManagerReloadListener) manager -> {
 					ClientSkinCache.reload();
 					PlayerStatueSkinCache.clear();
+					PlayerStatueBlockRenderer.clearEquipmentRenderer();
 				}
 		);
 	}
