@@ -48,4 +48,4 @@
 .\gradlew.ps1 compileJava compileClientJava
 ```
 
-跑游戏用 Cursor **F5**（`Minecraft Client`）或 `.\gradlew.ps1 runClient`。先信 Gradle，再信问题栏。
+跑游戏用 Cursor **F5**（配置名 `Minecraft Client`，挂在本仓库 `.vscode/launch.json` 的 `gradlew.ps1 runClient`）或直接 `.\gradlew.ps1 runClient`。窗口必须只打开本文件夹。不要用 Debugger for Java attach。先信 Gradle，再信问题栏。细则 `交接.md`「F5 跑测试客户端」。
