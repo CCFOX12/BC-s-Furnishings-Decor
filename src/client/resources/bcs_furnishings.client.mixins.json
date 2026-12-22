@@ -8,6 +8,7 @@
 		"ClientLevelAccessor",
 		"CreativeInventoryFashionMixin",
 		"EntityRenderDispatcherAccessor",
+		"EquipmentLayerRendererMixin",
 		"CustomFeatureRendererMixin",
 		"GeckoLibBuiltinCubeMixin",
 		"GeckoLibCubeNormalMixin",
@@ -15,7 +16,8 @@
 		"InventoryScreenFashionMixin",
 		"LevelEventHandlerAccessor",
 		"LevelEventHandlerMixin",
-		"LivingEntityRendererMixin"
+		"LivingEntityRendererMixin",
+		"PlayerSkinRenderCacheMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

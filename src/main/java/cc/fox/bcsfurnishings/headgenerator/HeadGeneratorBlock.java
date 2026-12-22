@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.headgenerator;
 
 import cc.fox.bcsfurnishings.profile.PlayerProfiles;
+import cc.fox.bcsfurnishings.profile.PlayerSkinStore;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
@@ -156,6 +157,12 @@ public class HeadGeneratorBlock extends HorizontalDirectionalBlock implements En
 		if (online != null) {
 			blockEntity.cacheProfile(online);
 			spawnHead(level, state, pos, online);
+			return;
+		}
+		GameProfile stored = PlayerSkinStore.profileByName(name);
+		if (stored != null && PlayerProfiles.hasTextures(stored)) {
+			blockEntity.cacheProfile(stored);
+			spawnHead(level, state, pos, stored);
 			return;
 		}
 		GameProfile cached = blockEntity.cachedProfileFor(name);

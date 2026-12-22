@@ -1,0 +1,6 @@
+{
+  "type": "bcs_furnishings:trim_removal",
+  "template": "bcs_furnishings:trim_removal_smithing_template",
+  "base": "#minecraft:trimmable_armor",
+  "addition": "minecraft:obsidian"
+}

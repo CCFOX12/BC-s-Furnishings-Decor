@@ -1,0 +1,5 @@
+{
+  "type": "bcs_furnishings:trim_glow",
+  "base": "#minecraft:trimmable_armor",
+  "addition": "minecraft:glow_ink_sac"
+}

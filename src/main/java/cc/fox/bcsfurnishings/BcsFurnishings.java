@@ -15,6 +15,7 @@ import cc.fox.bcsfurnishings.decor.DecorBlocks;
 import cc.fox.bcsfurnishings.notice.NoticeBlocks;
 import cc.fox.bcsfurnishings.profile.PlayerProfiles;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlocks;
+import cc.fox.bcsfurnishings.trim.ArmorTrimItems;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -39,6 +40,7 @@ public class BcsFurnishings implements ModInitializer {
 		NoticeBlocks.register();
 		DecorBlocks.register();
 		CraftEnchantments.register();
+		ArmorTrimItems.register();
 		PlayerProfiles.register();
 		LOGGER.info("BC's Furnishings & Decor loaded {} dolls, {} ball heads, {} fashion items (player-facing {})",
 				DollBlocks.items().size(), BallHeads.items().size(), FashionItems.items().size(),

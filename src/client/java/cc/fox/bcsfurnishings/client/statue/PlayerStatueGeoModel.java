@@ -27,7 +27,9 @@ public class PlayerStatueGeoModel<T extends GeoAnimatable> extends DefaultedBloc
 
 	@Override
 	public Identifier getTextureResource(GeoRenderState renderState) {
-		Identifier skin = renderState.getOrDefaultGeckolibData(SKIN_TEXTURE, PlayerStatueSkinCache.TEMPLATE);
-		return skin != null ? skin : PlayerStatueSkinCache.TEMPLATE;
+		boolean slim = Boolean.TRUE.equals(renderState.getOrDefaultGeckolibData(SLIM, false));
+		Identifier fallback = PlayerStatueSkinCache.defaultSkin(slim);
+		Identifier skin = renderState.getOrDefaultGeckolibData(SKIN_TEXTURE, fallback);
+		return skin != null ? skin : fallback;
 	}
 }

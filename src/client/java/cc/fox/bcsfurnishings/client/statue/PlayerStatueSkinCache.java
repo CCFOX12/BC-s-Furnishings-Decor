@@ -11,6 +11,7 @@ import cc.fox.bcsfurnishings.statue.StatueDyes;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +49,10 @@ public final class PlayerStatueSkinCache {
 	private PlayerStatueSkinCache() {
 	}
 
+	public static Identifier defaultSkin(boolean slim) {
+		return slim ? ALEX : STEVE;
+	}
+
 	public static Identifier textureFor(PlayerStatueBlockEntity blockEntity) {
 		boolean slim = blockEntity.getBlockState().getBlock() instanceof PlayerStatueBlock statue && statue.isSlim();
 		return textureFor(blockEntity.getProfile(), blockEntity.getDyes(), slim);
@@ -64,27 +69,36 @@ public final class PlayerStatueSkinCache {
 
 	public static Identifier textureFor(@Nullable ResolvableProfile profile, StatueDyes dyes, boolean slim) {
 		if (profile == null) {
-			Identifier vanilla = slim ? ALEX : STEVE;
-			if (dyes.isOriginalRgb()) {
-				return vanilla;
-			}
-			return bakeAndCache("vanilla:" + vanilla + "|" + dyeKey(dyes), vanilla, dyes);
+			return vanillaOrDyed(defaultSkin(slim), dyes);
 		}
-		Identifier cached = ClientSkinCache.textureId(profile.partialProfile().id());
+		Identifier cached = ClientSkinCache.resolveTextureId(profile);
 		if (cached != null) {
 			if (dyes.isOriginalRgb()) {
 				return cached;
 			}
-			return bakeAndCache("cached:" + profile.partialProfile().id() + "|" + dyeKey(dyes), cached, dyes);
+			String key = "cached:" + cached + "|" + dyeKey(dyes);
+			return bakeAndCache(key, cached, dyes, defaultSkin(slim));
 		}
 		PlayerSkin skin = skinOf(profile);
-		if (skin == null) {
-			return TEMPLATE;
+		if (skin != null) {
+			if (dyes.isOriginalRgb()) {
+				return skin.body().texturePath();
+			}
+			return bakeAndCache(skin.body().id() + "|" + dyeKey(dyes), skin.body(), dyes, defaultSkin(slim));
 		}
-		if (dyes.isOriginalRgb()) {
-			return skin.body().texturePath();
+		return vanillaOrDyed(defaultSkin(slim), dyes);
+	}
+
+	public static void invalidateTexture(Identifier textureId) {
+		String prefix = "cached:" + textureId + "|";
+		Iterator<Map.Entry<String, CacheEntry>> iterator = CACHE.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Map.Entry<String, CacheEntry> entry = iterator.next();
+			if (entry.getKey().startsWith(prefix)) {
+				PENDING_CLOSE.add(entry.getValue());
+				iterator.remove();
+			}
 		}
-		return bakeAndCache(skin.body().id() + "|" + dyeKey(dyes), skin.body(), dyes);
 	}
 
 	public static void tick() {
@@ -105,28 +119,33 @@ public final class PlayerStatueSkinCache {
 		tick();
 	}
 
-	private static Identifier bakeAndCache(String key, Identifier vanilla, StatueDyes dyes) {
+	private static Identifier vanillaOrDyed(Identifier vanilla, StatueDyes dyes) {
+		if (dyes.isOriginalRgb()) {
+			return vanilla;
+		}
+		return bakeAndCache("vanilla:" + vanilla + "|" + dyeKey(dyes), vanilla, dyes, vanilla);
+	}
+
+	private static Identifier bakeAndCache(String key, Identifier vanilla, StatueDyes dyes, Identifier fallback) {
 		CacheEntry cached = CACHE.get(key);
 		if (cached != null) {
 			return cached.id();
 		}
 		NativeImage baked = PlayerStatueSkinComposer.bake(vanilla, dyes);
 		if (baked == null) {
-			CACHE.put(key, new CacheEntry(TEMPLATE, null));
-			return TEMPLATE;
+			return fallback;
 		}
 		return register(key, baked);
 	}
 
-	private static Identifier bakeAndCache(String key, ClientAsset.Texture body, StatueDyes dyes) {
+	private static Identifier bakeAndCache(String key, ClientAsset.Texture body, StatueDyes dyes, Identifier fallback) {
 		CacheEntry cached = CACHE.get(key);
 		if (cached != null) {
 			return cached.id();
 		}
 		NativeImage baked = PlayerStatueSkinComposer.bake(body, dyes);
 		if (baked == null) {
-			CACHE.put(key, new CacheEntry(TEMPLATE, null));
-			return TEMPLATE;
+			return fallback;
 		}
 		return register(key, baked);
 	}

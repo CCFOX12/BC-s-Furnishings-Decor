@@ -8,7 +8,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record CachedSkinPayload(UUID id, String name, boolean slim, byte[] png) implements CustomPacketPayload {
+public record CachedSkinPayload(UUID id, String name, boolean slim, String skinKey, byte[] png)
+		implements CustomPacketPayload {
 	public static final int MAX_PNG_BYTES = 262144;
 	public static final Type<CachedSkinPayload> TYPE = new Type<>(BcsFurnishings.id("cached_skin"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, CachedSkinPayload> STREAM_CODEC = StreamCodec.composite(
@@ -18,6 +19,8 @@ public record CachedSkinPayload(UUID id, String name, boolean slim, byte[] png) 
 			CachedSkinPayload::name,
 			ByteBufCodecs.BOOL,
 			CachedSkinPayload::slim,
+			ByteBufCodecs.stringUtf8(256),
+			CachedSkinPayload::skinKey,
 			ByteBufCodecs.byteArray(MAX_PNG_BYTES),
 			CachedSkinPayload::png,
 			CachedSkinPayload::new

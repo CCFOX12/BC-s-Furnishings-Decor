@@ -5,11 +5,14 @@ import cc.fox.bcsfurnishings.decor.DecorBlocks;
 import cc.fox.bcsfurnishings.headgenerator.HeadGeneratorBlocks;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -28,6 +31,7 @@ public final class PlayerStatueBlocks {
 	public static PlayerStatueBlockItem ITEM;
 	public static PlayerStatueBlockItem SLIM_ITEM;
 	public static BlockEntityType<PlayerStatueBlockEntity> BLOCK_ENTITY;
+	public static MenuType<PlayerStatueMenu> MENU_TYPE;
 	public static RecipeSerializer<StonecutterRecipe> STONECUTTING;
 
 	private PlayerStatueBlocks() {
@@ -44,6 +48,11 @@ public final class PlayerStatueBlocks {
 				BuiltInRegistries.BLOCK_ENTITY_TYPE,
 				BcsFurnishings.id("player_statue"),
 				FabricBlockEntityTypeBuilder.create(PlayerStatueBlockEntity::new, BLOCK, SLIM).build()
+		);
+		MENU_TYPE = Registry.register(
+				BuiltInRegistries.MENU,
+				BcsFurnishings.id("player_statue"),
+				new ExtendedScreenHandlerType<>(PlayerStatueMenu::new, BlockPos.STREAM_CODEC)
 		);
 		STONECUTTING = Registry.register(
 				BuiltInRegistries.RECIPE_SERIALIZER,

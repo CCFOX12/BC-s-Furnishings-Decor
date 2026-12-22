@@ -3,6 +3,7 @@ package cc.fox.bcsfurnishings.statue;
 import cc.fox.bcsfurnishings.profile.PlayerProfiles;
 import com.mojang.serialization.Codec;
 import java.util.EnumMap;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
@@ -15,8 +16,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
@@ -27,8 +33,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class PlayerStatueBlockEntity extends BlockEntity {
-	private static final EquipmentSlot[] EQUIPMENT_SLOTS = {
+public class PlayerStatueBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
+	public static final EquipmentSlot[] GUI_SLOTS = {
 			EquipmentSlot.HEAD,
 			EquipmentSlot.CHEST,
 			EquipmentSlot.LEGS,
@@ -46,7 +52,7 @@ public class PlayerStatueBlockEntity extends BlockEntity {
 
 	public PlayerStatueBlockEntity(BlockPos pos, BlockState state) {
 		super(PlayerStatueBlocks.BLOCK_ENTITY, pos, state);
-		for (EquipmentSlot slot : EQUIPMENT_SLOTS) {
+		for (EquipmentSlot slot : GUI_SLOTS) {
 			this.equipment.put(slot, ItemStack.EMPTY);
 		}
 	}
@@ -135,12 +141,129 @@ public class PlayerStatueBlockEntity extends BlockEntity {
 	}
 
 	public boolean hasAnyEquipment() {
-		for (EquipmentSlot slot : EQUIPMENT_SLOTS) {
+		for (EquipmentSlot slot : GUI_SLOTS) {
 			if (!getEquipment(slot).isEmpty()) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	public Container createEquipmentContainer() {
+		return new Container() {
+			@Override
+			public int getContainerSize() {
+				return GUI_SLOTS.length;
+			}
+
+			@Override
+			public int getMaxStackSize() {
+				return 1;
+			}
+
+			@Override
+			public boolean isEmpty() {
+				return !hasAnyEquipment();
+			}
+
+			@Override
+			public ItemStack getItem(int index) {
+				if (index < 0 || index >= GUI_SLOTS.length) {
+					return ItemStack.EMPTY;
+				}
+				return getEquipment(GUI_SLOTS[index]);
+			}
+
+			@Override
+			public ItemStack removeItem(int index, int count) {
+				if (count <= 0 || index < 0 || index >= GUI_SLOTS.length) {
+					return ItemStack.EMPTY;
+				}
+				ItemStack current = getEquipment(GUI_SLOTS[index]);
+				if (current.isEmpty()) {
+					return ItemStack.EMPTY;
+				}
+				ItemStack taken = current.copy();
+				setEquipment(GUI_SLOTS[index], ItemStack.EMPTY);
+				return taken;
+			}
+
+			@Override
+			public ItemStack removeItemNoUpdate(int index) {
+				if (index < 0 || index >= GUI_SLOTS.length) {
+					return ItemStack.EMPTY;
+				}
+				ItemStack current = getEquipment(GUI_SLOTS[index]);
+				if (current.isEmpty()) {
+					return ItemStack.EMPTY;
+				}
+				ItemStack taken = current.copy();
+				setEquipment(GUI_SLOTS[index], ItemStack.EMPTY);
+				return taken;
+			}
+
+			@Override
+			public void setItem(int index, ItemStack stack) {
+				if (index < 0 || index >= GUI_SLOTS.length) {
+					return;
+				}
+				setEquipment(GUI_SLOTS[index], stack);
+			}
+
+			@Override
+			public void setChanged() {
+				sync();
+			}
+
+			@Override
+			public boolean stillValid(Player player) {
+				return Container.stillValidBlockEntity(PlayerStatueBlockEntity.this, player);
+			}
+
+			@Override
+			public void clearContent() {
+				for (EquipmentSlot slot : GUI_SLOTS) {
+					PlayerStatueBlockEntity.this.equipment.put(slot, ItemStack.EMPTY);
+				}
+				sync();
+			}
+
+			@Override
+			public boolean canPlaceItem(int index, ItemStack stack) {
+				if (index < 0 || index >= GUI_SLOTS.length) {
+					return false;
+				}
+				EquipmentSlot slot = GUI_SLOTS[index];
+				if (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
+					return PlayerStatueEquipmentRules.canHoldInHand(stack);
+				}
+				return PlayerStatueEquipmentRules.resolveArmorSlot(stack) == slot;
+			}
+		};
+	}
+
+	@Override
+	public BlockPos getScreenOpeningData(ServerPlayer player) {
+		return this.worldPosition;
+	}
+
+	@Override
+	public Component getDisplayName() {
+		if (this.customName != null) {
+			return this.customName;
+		}
+		if (this.profile != null) {
+			return Component.translatable("block.bcs_furnishings.player_statue");
+		}
+		boolean slim = this.getBlockState().getBlock() instanceof PlayerStatueBlock statue && statue.isSlim();
+		return Component.translatable(slim
+				? "item.bcs_furnishings.player_statue.alex"
+				: "item.bcs_furnishings.player_statue.steve");
+	}
+
+	@Override
+	public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+		return new PlayerStatueMenu(syncId, playerInventory, this);
 	}
 
 	public void copyToItem(ItemStack stack) {
@@ -168,7 +291,7 @@ public class PlayerStatueBlockEntity extends BlockEntity {
 			double x = pos.getX() + 0.5;
 			double y = pos.getY() + 0.5;
 			double z = pos.getZ() + 0.5;
-			for (EquipmentSlot slot : EQUIPMENT_SLOTS) {
+			for (EquipmentSlot slot : GUI_SLOTS) {
 				ItemStack stack = getEquipment(slot);
 				if (!stack.isEmpty()) {
 					Containers.dropItemStack(serverLevel, x, y, z, stack.copy());

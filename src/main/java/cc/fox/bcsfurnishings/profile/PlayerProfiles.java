@@ -13,6 +13,7 @@ import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
@@ -49,20 +50,36 @@ public final class PlayerProfiles {
 		PayloadTypeRegistry.playS2C().register(CachedSkinPayload.TYPE, CachedSkinPayload.STREAM_CODEC);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			PlayerSkinStore.bind(server);
-			Util.backgroundExecutor().execute(() -> {
-				PlayerSkinStore.preloadWhitelist(server);
-				PlayerSkinStore.preloadNames(server, BallHeads.playerNames());
-			});
+			PlayerSkinStore.startPreload(server, BallHeads.playerNames());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PlayerSkinStore.unbind());
+		ServerTickEvents.END_SERVER_TICK.register(PlayerSkinStore::tickSendQueues);
 		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, world) ->
 				completeBlockEntity(world.getServer(), blockEntity));
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			GameProfile joined = handler.getPlayer().getGameProfile();
-			PlayerSkinStore.remember(joined);
-			PlayerSkinStore.sendAll(handler.getPlayer());
+			PlayerSkinStore.remember(joined, true);
+			PlayerSkinStore.enqueueAll(handler.getPlayer());
 			completePending(server, joined);
 		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+				PlayerSkinStore.clearSendQueue(handler.getPlayer().getUUID()));
+	}
+
+	/**
+	 * 纯内存、零网络阻塞解析：优先 online(server, id, name)，
+	 * 其次 PlayerSkinStore.cachedForProfile(profile)。未命中返回 null。
+	 */
+	public static @Nullable GameProfile resolveFromMemory(MinecraftServer server, ResolvableProfile profile) {
+		if (profile == null) {
+			return null;
+		}
+		GameProfile partial = profile.partialProfile();
+		GameProfile online = online(server, partial.id(), profile.name().orElse(partial.name()));
+		if (online != null) {
+			return online;
+		}
+		return PlayerSkinStore.cachedForProfile(profile);
 	}
 
 	public static boolean hasTextures(GameProfile profile) {
@@ -103,7 +120,6 @@ public final class PlayerProfiles {
 		}
 		GameProfile cached = PlayerSkinStore.profileByName(name);
 		if (cached != null) {
-			PlayerSkinStore.remember(cached);
 			callback.accept(Optional.of(cached));
 			return;
 		}
@@ -111,7 +127,7 @@ public final class PlayerProfiles {
 			callback.accept(Optional.empty());
 			return;
 		}
-		Util.backgroundExecutor().execute(() -> {
+		Util.nonCriticalIoPool().execute(() -> {
 			Optional<GameProfile> fetched;
 			try {
 				fetched = server.services().profileResolver().fetchByName(name);
@@ -140,7 +156,6 @@ public final class PlayerProfiles {
 			return;
 		}
 		if (hasTextures(current.partialProfile())) {
-			PlayerSkinStore.remember(current.partialProfile());
 			PENDING.remove(blockEntity);
 			return;
 		}
@@ -173,9 +188,8 @@ public final class PlayerProfiles {
 			callback.accept(ResolvableProfile.createResolved(online));
 			return;
 		}
-		GameProfile cached = cachedProfile(partial.id(), current.name().orElse(partial.name()));
+		GameProfile cached = PlayerSkinStore.cachedForProfile(current);
 		if (cached != null) {
-			PlayerSkinStore.remember(cached);
 			callback.accept(ResolvableProfile.createResolved(cached));
 			return;
 		}
@@ -183,7 +197,7 @@ public final class PlayerProfiles {
 			callback.accept(null);
 			return;
 		}
-		Util.backgroundExecutor().execute(() -> {
+		Util.nonCriticalIoPool().execute(() -> {
 			GameProfile fetched = fetch(server, current, partial);
 			server.execute(() -> {
 				GameProfile nowOnline = online(server, partial.id(), current.name().orElse(partial.name()));
@@ -200,14 +214,6 @@ public final class PlayerProfiles {
 				callback.accept(null);
 			});
 		});
-	}
-
-	private static @Nullable GameProfile cachedProfile(UUID id, @Nullable String name) {
-		GameProfile byId = PlayerSkinStore.profile(id);
-		if (byId != null) {
-			return byId;
-		}
-		return name == null ? null : PlayerSkinStore.profileByName(name);
 	}
 
 	private static @Nullable GameProfile fetch(
@@ -234,7 +240,6 @@ public final class PlayerProfiles {
 		if (!hasTextures(joined)) {
 			return;
 		}
-		PlayerSkinStore.remember(joined);
 		for (BlockEntity blockEntity : new ArrayList<>(PENDING)) {
 			if (blockEntity.isRemoved()) {
 				PENDING.remove(blockEntity);

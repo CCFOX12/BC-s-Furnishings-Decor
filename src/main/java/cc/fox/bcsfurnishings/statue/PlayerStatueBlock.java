@@ -8,20 +8,17 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
@@ -45,7 +42,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
@@ -235,7 +231,7 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 		if (player.isSecondaryUseActive()) {
 			return cyclePose(state, level, pos, player);
 		}
-		return unequipFromClick(state, level, pos, player, hit);
+		return openStatueGui(state, level, pos, player);
 	}
 
 	@Override
@@ -268,22 +264,22 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 		if (stack.getItem() instanceof DyeItem dyeItem) {
 			return applyDye(stack, level, base, player, blockEntity, dyeItem);
 		}
-		if (PlayerStatueEquipmentRules.resolveArmorSlot(stack) != null) {
-			if (player.isSecondaryUseActive()) {
-				return cyclePose(state, level, pos, player);
-			}
-			return equipArmor(stack, state, level, base, player, hand, hit, blockEntity);
-		}
-		if (PlayerStatueEquipmentRules.canHoldInHand(stack)) {
-			if (player.isSecondaryUseActive()) {
-				return cyclePose(state, level, pos, player);
-			}
-			return equipHand(stack, state, level, base, player, hand, hit, blockEntity);
-		}
 		if (player.isSecondaryUseActive()) {
 			return cyclePose(state, level, pos, player);
 		}
-		return InteractionResult.PASS;
+		return openStatueGui(state, level, pos, player);
+	}
+
+	private static InteractionResult openStatueGui(BlockState state, Level level, BlockPos pos, Player player) {
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+		PlayerStatueBlockEntity blockEntity = statueEntity(level, pos, state);
+		if (blockEntity == null) {
+			return InteractionResult.PASS;
+		}
+		player.openMenu(blockEntity);
+		return InteractionResult.SUCCESS;
 	}
 
 	private static InteractionResult washWithBucket(
@@ -417,141 +413,6 @@ public class PlayerStatueBlock extends HorizontalDirectionalBlock implements Ent
 			level.playSound(null, base, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.65F, 1.2F);
 		}
 		return InteractionResult.SUCCESS;
-	}
-
-	private static InteractionResult equipArmor(
-			ItemStack stack,
-			BlockState state,
-			Level level,
-			BlockPos base,
-			Player player,
-			InteractionHand hand,
-			BlockHitResult hit,
-			PlayerStatueBlockEntity blockEntity
-	) {
-		EquipmentSlot slot = PlayerStatueEquipmentRules.resolveArmorSlot(stack);
-		if (slot == null) {
-			return InteractionResult.PASS;
-		}
-		if (level.isClientSide()) {
-			return InteractionResult.SUCCESS;
-		}
-		swapIntoSlot(stack, level, base, player, hand, blockEntity, slot, equipSound(stack));
-		return InteractionResult.SUCCESS;
-	}
-
-	private static InteractionResult equipHand(
-			ItemStack stack,
-			BlockState state,
-			Level level,
-			BlockPos base,
-			Player player,
-			InteractionHand hand,
-			BlockHitResult hit,
-			PlayerStatueBlockEntity blockEntity
-	) {
-		if (level.isClientSide()) {
-			return InteractionResult.SUCCESS;
-		}
-		EquipmentSlot slot = sideDot(state, base, hit.getLocation()) >= 0.0
-				? EquipmentSlot.MAINHAND
-				: EquipmentSlot.OFFHAND;
-		swapIntoSlot(stack, level, base, player, hand, blockEntity, slot, SoundEvents.ARMOR_EQUIP_GENERIC.value());
-		return InteractionResult.SUCCESS;
-	}
-
-	private static void swapIntoSlot(
-			ItemStack stack,
-			Level level,
-			BlockPos base,
-			Player player,
-			InteractionHand hand,
-			PlayerStatueBlockEntity blockEntity,
-			EquipmentSlot slot,
-			SoundEvent sound
-	) {
-		ItemStack oldStack = blockEntity.getEquipment(slot).copy();
-		ItemStack toEquip = player.hasInfiniteMaterials() ? stack.copyWithCount(1) : stack.split(1);
-		blockEntity.setEquipment(slot, toEquip);
-		if (!oldStack.isEmpty()) {
-			if (player.getItemInHand(hand).isEmpty()) {
-				player.setItemInHand(hand, oldStack);
-			} else {
-				player.getInventory().placeItemBackInInventory(oldStack);
-			}
-		}
-		level.playSound(null, base, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
-	}
-
-	private static SoundEvent equipSound(ItemStack stack) {
-		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-		if (equippable != null) {
-			return equippable.equipSound().value();
-		}
-		return SoundEvents.ARMOR_EQUIP_GENERIC.value();
-	}
-
-	private static InteractionResult unequipFromClick(
-			BlockState state,
-			Level level,
-			BlockPos pos,
-			Player player,
-			BlockHitResult hit
-	) {
-		PlayerStatueBlockEntity blockEntity = statueEntity(level, pos, state);
-		if (blockEntity == null || !blockEntity.hasAnyEquipment()) {
-			return InteractionResult.PASS;
-		}
-		if (level.isClientSide()) {
-			return InteractionResult.SUCCESS;
-		}
-		BlockPos base = basePos(pos, state);
-		double relY = hit.getLocation().y - base.getY();
-		double side = sideDot(state, base, hit.getLocation());
-		EquipmentSlot clickedHand = side >= 0.0 ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-		EquipmentSlot otherHand = clickedHand == EquipmentSlot.MAINHAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
-		ItemStack taken;
-		if (relY >= 1.45) {
-			taken = takeFirst(blockEntity, EquipmentSlot.HEAD, clickedHand, otherHand, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
-		} else if (relY >= 0.85) {
-			if (Math.abs(side) >= 0.14) {
-				taken = takeFirst(blockEntity, clickedHand, EquipmentSlot.CHEST, otherHand, EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET);
-			} else {
-				taken = takeFirst(blockEntity, EquipmentSlot.CHEST, clickedHand, otherHand, EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET);
-			}
-		} else if (relY >= 0.40) {
-			taken = takeFirst(blockEntity, EquipmentSlot.LEGS, clickedHand, otherHand, EquipmentSlot.CHEST, EquipmentSlot.HEAD, EquipmentSlot.FEET);
-		} else {
-			taken = takeFirst(blockEntity, EquipmentSlot.FEET, clickedHand, otherHand, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
-		}
-		if (taken.isEmpty()) {
-			return InteractionResult.PASS;
-		}
-		if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
-			player.setItemInHand(InteractionHand.MAIN_HAND, taken);
-		} else {
-			player.getInventory().placeItemBackInInventory(taken);
-		}
-		level.playSound(null, base, SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
-		return InteractionResult.SUCCESS;
-	}
-
-	private static ItemStack takeFirst(PlayerStatueBlockEntity blockEntity, EquipmentSlot... order) {
-		for (EquipmentSlot slot : order) {
-			ItemStack stack = blockEntity.getEquipment(slot);
-			if (!stack.isEmpty()) {
-				ItemStack taken = stack.copy();
-				blockEntity.setEquipment(slot, ItemStack.EMPTY);
-				return taken;
-			}
-		}
-		return ItemStack.EMPTY;
-	}
-
-	private static double sideDot(BlockState state, BlockPos base, Vec3 hit) {
-		Direction statueRight = state.getValue(FACING).getClockWise();
-		return (hit.x - (base.getX() + 0.5)) * statueRight.getStepX()
-				+ (hit.z - (base.getZ() + 0.5)) * statueRight.getStepZ();
 	}
 
 	private static InteractionResult cyclePose(BlockState state, Level level, BlockPos pos, Player player) {

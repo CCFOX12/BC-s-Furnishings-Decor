@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ECE",
+    "ECE",
+    "EEE"
+  ],
+  "key": {
+    "E": "minecraft:ender_eye",
+    "C": "minecraft:chiseled_deepslate"
+  },
+  "result": {
+    "count": 1,
+    "id": "bcs_furnishings:trim_removal_smithing_template"
+  }
+}

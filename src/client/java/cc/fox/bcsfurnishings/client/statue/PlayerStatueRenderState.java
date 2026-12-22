@@ -16,7 +16,7 @@ public class PlayerStatueRenderState extends BlockEntityRenderState {
 	public Direction facing = Direction.NORTH;
 	public boolean slim;
 	public boolean glowing;
-	public Identifier skinTexture = PlayerStatueSkinCache.TEMPLATE;
+	public Identifier skinTexture = PlayerStatueSkinCache.defaultSkin(false);
 	public int pose;
 	public ItemStack headArmor = ItemStack.EMPTY;
 	public ItemStack chestArmor = ItemStack.EMPTY;

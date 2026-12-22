@@ -94,22 +94,26 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 			ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
 	) {
 		BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPos, crumblingOverlay);
-		boolean slim = blockEntity.getBlockState().getBlock() instanceof PlayerStatueBlock statue && statue.isSlim();
 		state.facing = blockEntity.getBlockState().getValue(PlayerStatueBlock.FACING);
-		state.slim = slim;
-		state.glowing = blockEntity.isGlowing();
-		state.pose = PlayerStatuePoses.clamp(blockEntity.getPose());
-		state.skinTexture = PlayerStatueSkinCache.textureFor(blockEntity);
-		state.humanoidState.pose = state.pose;
-		state.lightCoords = packedLight(blockEntity);
-		extractArmor(blockEntity, state);
-		extractHands(blockEntity, state);
+		populateStatueState(blockEntity, state, packedLight(blockEntity));
 		state.distanceToCameraSq = Vec3.atBottomCenterOf(blockEntity.getBlockPos()).distanceToSqr(cameraPos);
 		if (blockEntity.getCustomName() != null && state.distanceToCameraSq < 4096.0) {
 			state.nameTag = blockEntity.getCustomName();
 		} else {
 			state.nameTag = null;
 		}
+	}
+
+	public void populateStatueState(PlayerStatueBlockEntity blockEntity, PlayerStatueRenderState state, int lightCoords) {
+		boolean slim = blockEntity.getBlockState().getBlock() instanceof PlayerStatueBlock statue && statue.isSlim();
+		state.slim = slim;
+		state.glowing = blockEntity.isGlowing();
+		state.pose = PlayerStatuePoses.clamp(blockEntity.getPose());
+		state.skinTexture = PlayerStatueSkinCache.textureFor(blockEntity);
+		state.humanoidState.pose = state.pose;
+		state.lightCoords = lightCoords;
+		extractArmor(blockEntity, state);
+		extractHands(blockEntity, state);
 	}
 
 	private int packedLight(PlayerStatueBlockEntity blockEntity) {
@@ -195,11 +199,28 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 			SubmitNodeCollector collector,
 			CameraRenderState cameraRenderState
 	) {
-		StatuePlayerModel body = state.slim ? this.slimBody : this.wideBody;
-		ArmorModelSet<StatueArmorModel> armor = state.slim ? this.slimArmor : this.wideArmor;
 		poseStack.pushPose();
 		poseStack.translate(0.5, 0.0, 0.5);
 		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.facing.toYRot()));
+		submitStatueFigure(state, poseStack, collector);
+		poseStack.popPose();
+		if (state.nameTag != null) {
+			collector.submitNameTag(
+					poseStack,
+					NAME_TAG_ATTACHMENT,
+					0,
+					state.nameTag,
+					true,
+					state.lightCoords,
+					state.distanceToCameraSq,
+					cameraRenderState
+			);
+		}
+	}
+
+	public void submitStatueFigure(PlayerStatueRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
+		StatuePlayerModel body = state.slim ? this.slimBody : this.wideBody;
+		ArmorModelSet<StatueArmorModel> armor = state.slim ? this.slimArmor : this.wideArmor;
 		poseStack.scale(-0.9375F, -0.9375F, 0.9375F);
 		poseStack.translate(0.0F, -1.501F, 0.0F);
 		body.setupAnim(state.humanoidState);
@@ -222,19 +243,6 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 		submitHeadItem(state, poseStack, collector, body);
 		submitHandItem(state, poseStack, collector, body, HumanoidArm.RIGHT, state.rightHandState);
 		submitHandItem(state, poseStack, collector, body, HumanoidArm.LEFT, state.leftHandState);
-		poseStack.popPose();
-		if (state.nameTag != null) {
-			collector.submitNameTag(
-					poseStack,
-					NAME_TAG_ATTACHMENT,
-					0,
-					state.nameTag,
-					true,
-					state.lightCoords,
-					state.distanceToCameraSq,
-					cameraRenderState
-			);
-		}
 	}
 
 	private void submitArmor(

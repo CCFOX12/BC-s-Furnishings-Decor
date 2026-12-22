@@ -39,7 +39,9 @@
 - 不要把烟花发射器接回模组。源码在本机 `已删除文件/`（不进 Git）。
 - 家具（椅桌收纳厨房）等 `开发流程/13` 离开，入口是 `开发流程/06`。彩灯和展示台已经做了，走 `开发流程/20`，不是 06。
 - 舞会：不要把自定义碟推进原版 `playingJukeboxSongs` 当舞会状态机；不要把 `DanceManager` 的区块检查改回已删除的 `hasChunkAt`。
-- 雕像盔甲图集必须 `AtlasIds.ARMOR_TRIMS`，不要 `Sheets.ARMOR_TRIMS_SHEET`。6 格装备只在 BE，不进物品组件。专属装备 GUI 还没做，先读仓库根 `audit_statue_gui.md`。
+- 雕像盔甲图集必须 `AtlasIds.ARMOR_TRIMS`，不要 `Sheets.ARMOR_TRIMS_SHEET`。6 格装备只在 BE，不进物品组件。专属装备 GUI 已做：不潜行右键打开，不要把世界直接点穿脱捡回来。
+- 皮肤：已放置带签名的雕像/头颅锁定旧皮。不要 mixin `SkinManager`，不要让在线玩家代理下载。细则 `memory/玩家皮肤.md`。
+- 盔甲纹饰：最多 3 层；顶层仍 `DataComponents.TRIM`；发光位掩码 1～7，0 层/未发光不写组件。不要改原版 2D 染色。细则 `memory/盔甲纹饰叠加.md`。
 - 提交不要写 `Co-authored-by: Cursor`。不要 `git push --force`。用户没说提交就不要 commit。
 - 密钥不准写进 `memory/`。
 
