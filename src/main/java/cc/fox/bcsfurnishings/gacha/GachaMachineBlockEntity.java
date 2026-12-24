@@ -10,8 +10,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.constant.DefaultAnimations;
+import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class GachaMachineBlockEntity extends BlockEntity implements GeoBlockEntity {
@@ -42,14 +43,19 @@ public class GachaMachineBlockEntity extends BlockEntity implements GeoBlockEnti
 		this.remainingTicks = EMPTY_TICKS;
 		this.pendingEject = false;
 		this.setChanged();
-		this.triggerAnim(CONTROLLER, ANIM_EMPTY);
+		this.playTriggered(ANIM_EMPTY);
 	}
 
 	public void startRun() {
 		this.remainingTicks = RUN_TICKS;
 		this.pendingEject = true;
 		this.setChanged();
-		this.triggerAnim(CONTROLLER, ANIM_RUN);
+		this.playTriggered(ANIM_RUN);
+	}
+
+	private void playTriggered(String animName) {
+		this.stopTriggeredAnim(CONTROLLER, null);
+		this.triggerAnim(CONTROLLER, animName);
 	}
 
 	static void serverTick(Level level, BlockPos pos, BlockState state, GachaMachineBlockEntity blockEntity) {
@@ -93,7 +99,7 @@ public class GachaMachineBlockEntity extends BlockEntity implements GeoBlockEnti
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(DefaultAnimations.triggerOnlyController()
+		controllers.add(new AnimationController<>("Actions", 0, test -> PlayState.STOP)
 				.triggerableAnim(ANIM_EMPTY, EMPTY_ANIMATION)
 				.triggerableAnim(ANIM_RUN, RUN_ANIMATION));
 	}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/christmas_gacha_machine",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

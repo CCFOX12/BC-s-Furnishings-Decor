@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_music_disc",
+  "textures": {
+    "layer0": "bcs_furnishings:item/music_disc_all_i_want_for_christmas_is_you"
+  }
+}

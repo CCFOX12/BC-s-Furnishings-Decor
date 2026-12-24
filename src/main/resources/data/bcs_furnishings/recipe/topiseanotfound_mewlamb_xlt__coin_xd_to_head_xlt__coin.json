@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:topiseanotfound_mewlamb_xlt__coin_xd",
+  "result": {
+    "count": 1,
+    "id": "minecraft:player_head",
+    "components": {
+      "minecraft:profile": {
+        "name": "XLT__Coin"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:stone_bricks",
+  "result": {
+    "id": "bcs_furnishings:stone_bricks_display_stand",
+    "count": 1
+  }
+}

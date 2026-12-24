@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "enclosed=false": {
+      "model": "bcs_furnishings:block/cobbled_deepslate_display_stand"
+    },
+    "enclosed=true": {
       "model": "bcs_furnishings:block/cobbled_deepslate_display_stand"
     }
   }

@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class FashionSlots {
 	private static final EquipmentSlot[] MIX_SLOTS = {
-			EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET
+			EquipmentSlot.LEGS, EquipmentSlot.FEET
 	};
 
 	private FashionSlots() {
@@ -47,7 +47,7 @@ public final class FashionSlots {
 	}
 
 	public static boolean canWearWithCurrentSet(LivingEntity entity, FashionEntry entry) {
-		if (entry.fullSet() || entry.slot() == EquipmentSlot.CHEST) {
+		if (entry.fullSet() || entry.slot() == EquipmentSlot.CHEST || entry.slot() == EquipmentSlot.HEAD) {
 			return true;
 		}
 		return !hasFullSet(entity);

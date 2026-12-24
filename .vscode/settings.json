@@ -20,13 +20,18 @@
     ".git",
     "已删除文件"
   ],
-  "java.compile.nullAnalysis.mode": "automatic",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "java.errors.incompleteClasspath.severity": "ignore",
   "java.debug.settings.shortenCommandLine": "argfile",
   "java.debug.settings.onBuildFailureProceed": true,
   "files.exclude": {
     "**/.gradle": true,
     "**/build": true,
-    "**/run": true
+    "**/run": true,
+    "**/bin": true,
+    "**/.classpath": true,
+    "**/.project": true,
+    "**/*.launch": true
   },
   "search.exclude": {
     "**/.gradle": true,

@@ -95,4 +95,9 @@ public class DisplayStandBlockRenderer implements BlockEntityRenderer<DisplaySta
 		state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 		poseStack.popPose();
 	}
+
+	@Override
+	public int getViewDistance() {
+		return 40;
+	}
 }

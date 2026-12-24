@@ -37,6 +37,12 @@ public final class GachaBlocks {
 	public static GachaCapsuleBlock CAPSULE;
 	public static GachaCapsuleItem CAPSULE_ITEM;
 	public static LotteryTicketItem TICKET;
+	public static ChristmasGachaMachineBlock CHRISTMAS_MACHINE;
+	public static ChristmasGachaMachineBlockItem CHRISTMAS_MACHINE_ITEM;
+	public static BlockEntityType<ChristmasGachaMachineBlockEntity> CHRISTMAS_MACHINE_ENTITY;
+	public static ChristmasGachaCapsuleBlock CHRISTMAS_CAPSULE;
+	public static ChristmasGachaCapsuleItem CHRISTMAS_CAPSULE_ITEM;
+	public static BlockEntityType<ChristmasGachaCapsuleBlockEntity> CHRISTMAS_CAPSULE_ENTITY;
 
 	private GachaBlocks() {
 	}
@@ -48,8 +54,8 @@ public final class GachaBlocks {
 						.setId(machineBlockKey)
 						.mapColor(MapColor.METAL)
 						.sound(SoundType.METAL)
-						.strength(3.5F)
-						.requiresCorrectToolForDrops()
+						.strength(-1.0F, 3600000.0F)
+						.noLootTable()
 						.noOcclusion()
 						.pushReaction(PushReaction.BLOCK)
 						.isSuffocating((state, getter, pos) -> false)
@@ -103,11 +109,73 @@ public final class GachaBlocks {
 				.component(DataComponents.LORE, grayLore("tooltip.bcs_furnishings.lottery_ticket"))
 		));
 
+		ResourceKey<Block> christmasMachineBlockKey = ResourceKey.create(Registries.BLOCK, BcsFurnishings.id("christmas_gacha_machine"));
+		CHRISTMAS_MACHINE = Registry.register(BuiltInRegistries.BLOCK, christmasMachineBlockKey, new ChristmasGachaMachineBlock(
+				BlockBehaviour.Properties.of()
+						.setId(christmasMachineBlockKey)
+						.mapColor(MapColor.METAL)
+						.sound(SoundType.METAL)
+						.strength(-1.0F, 3600000.0F)
+						.noLootTable()
+						.noOcclusion()
+						.pushReaction(PushReaction.BLOCK)
+						.isSuffocating((state, getter, pos) -> false)
+						.isViewBlocking((state, getter, pos) -> false)
+		));
+		ResourceKey<Item> christmasMachineItemKey = ResourceKey.create(Registries.ITEM, BcsFurnishings.id("christmas_gacha_machine"));
+		CHRISTMAS_MACHINE_ITEM = Registry.register(BuiltInRegistries.ITEM, christmasMachineItemKey, new ChristmasGachaMachineBlockItem(
+				CHRISTMAS_MACHINE,
+				new Item.Properties()
+						.setId(christmasMachineItemKey)
+						.useBlockDescriptionPrefix()
+						.stacksTo(64)
+						.component(DataComponents.LORE, grayLore("tooltip.bcs_furnishings.christmas_gacha_machine"))
+		));
+		CHRISTMAS_MACHINE_ENTITY = Registry.register(
+				BuiltInRegistries.BLOCK_ENTITY_TYPE,
+				BcsFurnishings.id("christmas_gacha_machine"),
+				FabricBlockEntityTypeBuilder.create(ChristmasGachaMachineBlockEntity::new, CHRISTMAS_MACHINE).build()
+		);
+
+		ResourceKey<Block> christmasCapsuleBlockKey = ResourceKey.create(Registries.BLOCK, BcsFurnishings.id("christmas_gacha_capsule"));
+		CHRISTMAS_CAPSULE = Registry.register(BuiltInRegistries.BLOCK, christmasCapsuleBlockKey, new ChristmasGachaCapsuleBlock(
+				BlockBehaviour.Properties.of()
+						.setId(christmasCapsuleBlockKey)
+						.mapColor(state -> state.getValue(ChristmasGachaCapsuleBlock.STYLE).mapColor())
+						.sound(SoundType.GLASS)
+						.strength(0.3F)
+						.noOcclusion()
+						.noLootTable()
+						.pushReaction(PushReaction.DESTROY)
+						.isSuffocating((state, getter, pos) -> false)
+						.isViewBlocking((state, getter, pos) -> false)
+		));
+		ResourceKey<Item> christmasCapsuleItemKey = ResourceKey.create(Registries.ITEM, BcsFurnishings.id("christmas_gacha_capsule"));
+		CHRISTMAS_CAPSULE_ITEM = Registry.register(BuiltInRegistries.ITEM, christmasCapsuleItemKey, new ChristmasGachaCapsuleItem(
+				CHRISTMAS_CAPSULE,
+				new Item.Properties()
+						.setId(christmasCapsuleItemKey)
+						.useBlockDescriptionPrefix()
+						.stacksTo(64)
+						.component(DataComponents.BLOCK_STATE, styleState(ChristmasGachaCapsuleStyle.STYLE_1))
+						.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.BLOCK_STATE, true))
+						.component(DataComponents.LORE, grayLore("tooltip.bcs_furnishings.christmas_gacha_capsule"))
+		));
+		CHRISTMAS_CAPSULE_ENTITY = Registry.register(
+				BuiltInRegistries.BLOCK_ENTITY_TYPE,
+				BcsFurnishings.id("christmas_gacha_capsule"),
+				FabricBlockEntityTypeBuilder.create(ChristmasGachaCapsuleBlockEntity::new, CHRISTMAS_CAPSULE).build()
+		);
+
 		ItemGroupEvents.modifyEntriesEvent(HeadGeneratorBlocks.TAB_KEY).register(entries -> {
 			entries.accept(MACHINE_ITEM);
 			entries.accept(TICKET);
 			for (GachaCapsuleColor color : GachaCapsuleColor.values()) {
 				entries.accept(capsuleStack(color));
+			}
+			entries.accept(CHRISTMAS_MACHINE_ITEM);
+			for (ChristmasGachaCapsuleStyle style : ChristmasGachaCapsuleStyle.values()) {
+				entries.accept(christmasCapsuleStack(style));
 			}
 		});
 
@@ -134,8 +202,18 @@ public final class GachaBlocks {
 		return stack;
 	}
 
+	public static ItemStack christmasCapsuleStack(ChristmasGachaCapsuleStyle style) {
+		ItemStack stack = new ItemStack(CHRISTMAS_CAPSULE_ITEM);
+		stack.set(DataComponents.BLOCK_STATE, styleState(style));
+		return stack;
+	}
+
 	private static BlockItemStateProperties colorState(GachaCapsuleColor color) {
 		return BlockItemStateProperties.EMPTY.with(GachaCapsuleBlock.COLOR, color);
+	}
+
+	private static BlockItemStateProperties styleState(ChristmasGachaCapsuleStyle style) {
+		return BlockItemStateProperties.EMPTY.with(ChristmasGachaCapsuleBlock.STYLE, style);
 	}
 
 	private static float ticketChance(ResourceKey<?> key) {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:jing_lan10086_ball",
+  "result": {
+    "count": 1,
+    "id": "minecraft:player_head",
+    "components": {
+      "minecraft:profile": {
+        "name": "jing_lan10086"
+      }
+    }
+  }
+}

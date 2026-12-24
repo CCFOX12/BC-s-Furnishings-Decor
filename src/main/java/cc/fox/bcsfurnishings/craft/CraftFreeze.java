@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -78,7 +79,10 @@ public final class CraftFreeze {
 	}
 
 	public static void unfreeze(Level level, BlockPos pos) {
-		if (!mightBeFrozen(level) || !level.isLoaded(pos)) {
+		if (!level.isClientSide() && !mightBeFrozen(level)) {
+			return;
+		}
+		if (!level.isLoaded(pos)) {
 			return;
 		}
 		ChunkAccess chunk = level.getChunk(pos);
@@ -97,6 +101,21 @@ public final class CraftFreeze {
 		LongOpenHashSet next = new LongOpenHashSet(current);
 		next.remove(packed);
 		chunk.setAttached(CraftComponents.FREEZE, next);
+	}
+
+	public static boolean unfreezeAndRefresh(Level level, BlockPos pos) {
+		if (!isFrozen(level, pos)) {
+			return false;
+		}
+		unfreeze(level, pos);
+		if (!level.isClientSide()) {
+			BlockState current = level.getBlockState(pos);
+			BlockState refreshed = Block.updateFromNeighbourShapes(current, level, pos);
+			if (refreshed != current) {
+				level.setBlock(pos, refreshed, Block.UPDATE_ALL);
+			}
+		}
+		return true;
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})

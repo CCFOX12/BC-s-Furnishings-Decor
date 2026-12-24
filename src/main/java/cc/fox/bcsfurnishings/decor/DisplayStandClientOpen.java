@@ -3,14 +3,14 @@ package cc.fox.bcsfurnishings.decor;
 import net.minecraft.core.BlockPos;
 
 public final class DisplayStandClientOpen {
-	public static Open CONFIG = pos -> {
+	public static VisualChange ON_VISUAL_CHANGE = pos -> {
 	};
 
 	private DisplayStandClientOpen() {
 	}
 
 	@FunctionalInterface
-	public interface Open {
-		void open(BlockPos pos);
+	public interface VisualChange {
+		void run(BlockPos pos);
 	}
 }

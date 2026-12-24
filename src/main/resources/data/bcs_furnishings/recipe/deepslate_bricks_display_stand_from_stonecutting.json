@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:deepslate_bricks",
+  "result": {
+    "id": "bcs_furnishings:deepslate_bricks_display_stand",
+    "count": 1
+  }
+}

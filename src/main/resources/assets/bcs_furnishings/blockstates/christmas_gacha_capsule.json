@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "style=style_1": { "model": "bcs_furnishings:block/christmas_gacha_capsule_1" },
+    "style=style_2": { "model": "bcs_furnishings:block/christmas_gacha_capsule_2" },
+    "style=style_3": { "model": "bcs_furnishings:block/christmas_gacha_capsule_3" }
+  }
+}

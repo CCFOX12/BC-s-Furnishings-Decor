@@ -1,10 +1,8 @@
 package cc.fox.bcsfurnishings.fashion;
 
-import cc.fox.bcsfurnishings.BcsFurnishings;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -15,15 +13,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
 
 public final class FashionItems {
-	public static final ResourceKey<CreativeModeTab> TAB_KEY = ResourceKey.create(
-			Registries.CREATIVE_MODE_TAB, BcsFurnishings.id("fashion"));
 	private static final List<FashionItem> ITEMS = new ArrayList<>();
 	private static final ItemLore COSMETIC_LORE = grayLore("tooltip.bcs_furnishings.fashion_cosmetic");
 
@@ -54,19 +48,6 @@ public final class FashionItems {
 			));
 			ITEMS.add(item);
 		}
-
-		if (!FashionShipping.VISIBLE) {
-			return;
-		}
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, FabricItemGroup.builder()
-				.title(Component.translatable("itemGroup.bcs_furnishings.fashion"))
-				.icon(() -> new ItemStack(ITEMS.getFirst()))
-				.displayItems((parameters, output) -> {
-					for (FashionItem item : ITEMS) {
-						output.accept(item);
-					}
-				})
-				.build());
 	}
 
 	public static List<FashionItem> items() {

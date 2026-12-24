@@ -66,7 +66,6 @@ public class TrimRemovalRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
 	public List<RecipeDisplay> display() {
 		return List.of(new SmithingRecipeDisplay(
 				this.template.display(),
@@ -99,7 +98,6 @@ public class TrimRemovalRecipe implements SmithingRecipe {
 		}
 
 		@Override
-		@SuppressWarnings("deprecation")
 		public StreamCodec<RegistryFriendlyByteBuf, TrimRemovalRecipe> streamCodec() {
 			return STREAM_CODEC;
 		}

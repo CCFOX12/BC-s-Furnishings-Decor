@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.client.jade;
 
 import cc.fox.bcsfurnishings.decor.DisplayStandBlock;
+import cc.fox.bcsfurnishings.decor.FenceLeadKnotEntity;
 import cc.fox.bcsfurnishings.doll.DollBlock;
 import cc.fox.bcsfurnishings.head.BallHeadBlock;
 import cc.fox.bcsfurnishings.headgenerator.HeadGeneratorBlock;
@@ -19,5 +20,6 @@ public final class DollJadeClient {
 		registration.registerBlockComponent(PlayerStatueJadeProvider.INSTANCE, PlayerStatueBlock.class);
 		registration.registerBlockComponent(DisplayStandJadeProvider.INSTANCE, DisplayStandBlock.class);
 		registration.registerEntityComponent(NoticePaperJadeProvider.INSTANCE, NoticePaperEntity.class);
+		registration.registerEntityComponent(FenceLeadJadeProvider.INSTANCE, FenceLeadKnotEntity.class);
 	}
 }

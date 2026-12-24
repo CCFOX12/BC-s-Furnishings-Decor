@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/topiseanotfound_aabo_duck_wsogee_m_mewlamb_xd",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:polished_blackstone"
+  },
+  "result": {
+    "id": "bcs_furnishings:polished_blackstone_display_stand",
+    "count": 4
+  }
+}

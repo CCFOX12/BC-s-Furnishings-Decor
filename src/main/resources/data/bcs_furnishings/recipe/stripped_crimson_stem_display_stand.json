@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:stripped_crimson_stem"
+  },
+  "result": {
+    "id": "bcs_furnishings:stripped_crimson_stem_display_stand",
+    "count": 4
+  }
+}

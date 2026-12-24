@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:group_photo_xd",
+  "result": {
+    "count": 1,
+    "id": "minecraft:netherite_ingot"
+  }
+}

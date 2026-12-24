@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.mixin;
 
 import cc.fox.bcsfurnishings.craft.CraftFreeze;
+import cc.fox.bcsfurnishings.plant.PlantFreeze;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
@@ -26,13 +27,20 @@ public abstract class LevelCraftFreezeMixin {
 			Operation<Boolean> original
 	) {
 		Level self = (Level) (Object) this;
-		if (!CraftFreeze.mightBeFrozen(self)) {
+		boolean craft = CraftFreeze.mightBeFrozen(self);
+		boolean plant = PlantFreeze.mightBeFrozen(self);
+		if (!craft && !plant) {
 			return original.call(pos, state, flags, recursionLeft);
 		}
 		Block old = self.getBlockState(pos).getBlock();
 		boolean ok = original.call(pos, state, flags, recursionLeft);
 		if (ok && old != state.getBlock()) {
-			CraftFreeze.unfreeze(self, pos);
+			if (craft) {
+				CraftFreeze.unfreeze(self, pos);
+			}
+			if (plant) {
+				PlantFreeze.unfreeze(self, pos);
+			}
 		}
 		return ok;
 	}

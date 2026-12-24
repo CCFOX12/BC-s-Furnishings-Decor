@@ -10,7 +10,7 @@ RES = ROOT / "src" / "main" / "resources"
 NS = "bcs_furnishings"
 JAVA = ROOT / "src" / "main" / "java" / "cc" / "fox" / "bcsfurnishings" / "doll" / "BallDollCatalog.java"
 
-SKIP_FOLDERS = {"未分配"}
+SKIP_FOLDERS = {"未分配", "多人组合"}
 
 
 def write_json(path: Path, data) -> None:

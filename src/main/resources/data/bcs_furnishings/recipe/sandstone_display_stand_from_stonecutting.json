@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:sandstone",
+  "result": {
+    "id": "bcs_furnishings:sandstone_display_stand",
+    "count": 1
+  }
+}

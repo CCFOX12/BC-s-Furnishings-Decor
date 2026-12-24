@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:nether_bricks"
+  },
+  "result": {
+    "id": "bcs_furnishings:nether_bricks_display_stand",
+    "count": 4
+  }
+}

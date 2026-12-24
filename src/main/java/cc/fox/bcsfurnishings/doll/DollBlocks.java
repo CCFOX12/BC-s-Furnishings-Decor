@@ -31,6 +31,7 @@ public final class DollBlocks {
 			Registries.CREATIVE_MODE_TAB, BcsFurnishings.id("dolls"));
 	public static BlockEntityType<DollBlockEntity> BLOCK_ENTITY;
 	private static final List<DollBlockItem> ITEMS = new ArrayList<>();
+	private static final List<DollBlockItem> PHASE2_ITEMS = new ArrayList<>();
 	private static final List<DollBlock> BLOCKS = new ArrayList<>();
 
 	private DollBlocks() {
@@ -38,10 +39,45 @@ public final class DollBlocks {
 
 	public static void register() {
 		List<Block> registeredBlocks = new ArrayList<>();
-		List<DollEntry> all = new ArrayList<>();
-		all.addAll(DollCatalog.ENTRIES);
-		all.addAll(ExtractedDollCatalog.ENTRIES);
-		for (DollEntry entry : all) {
+		registerEntries(DollCatalog.ENTRIES, ITEMS, registeredBlocks);
+		registerEntries(ExtractedDollCatalog.ENTRIES, ITEMS, registeredBlocks);
+		registerEntries(Phase2DollCatalog.ENTRIES, PHASE2_ITEMS, registeredBlocks);
+
+		BLOCK_ENTITY = Registry.register(
+				BuiltInRegistries.BLOCK_ENTITY_TYPE,
+				BcsFurnishings.id("doll"),
+				FabricBlockEntityTypeBuilder.create(DollBlockEntity::new, registeredBlocks.toArray(Block[]::new)).build()
+		);
+
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, FabricItemGroup.builder()
+				.title(Component.translatable("itemGroup.bcs_furnishings.dolls_phase_1"))
+				.icon(() -> new ItemStack(ITEMS.getFirst()))
+				.displayItems((parameters, output) -> {
+					for (DollBlockItem item : ITEMS) {
+						output.accept(item);
+					}
+				})
+				.build());
+	}
+
+	public static List<DollBlockItem> items() {
+		return Collections.unmodifiableList(ITEMS);
+	}
+
+	public static List<DollBlockItem> phase2Items() {
+		return Collections.unmodifiableList(PHASE2_ITEMS);
+	}
+
+	public static List<DollBlock> blocks() {
+		return Collections.unmodifiableList(BLOCKS);
+	}
+
+	private static void registerEntries(
+			List<DollEntry> entries,
+			List<DollBlockItem> itemSink,
+			List<Block> registeredBlocks
+	) {
+		for (DollEntry entry : entries) {
 			ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, entry.identifier());
 			boolean glowLamp = DollBlock.GLOW_LAMP_ID.equals(entry.id());
 			int litLight = glowLamp ? DollBlock.GLOW_LAMP_LIGHT : 0;
@@ -73,33 +109,9 @@ public final class DollBlocks {
 							: grayLore("tooltip.bcs_furnishings.cosmetic_head"));
 			DollBlockItem item = Registry.register(BuiltInRegistries.ITEM, itemKey, new DollBlockItem(block, itemProperties));
 			BLOCKS.add(block);
-			ITEMS.add(item);
+			itemSink.add(item);
 			registeredBlocks.add(block);
 		}
-
-		BLOCK_ENTITY = Registry.register(
-				BuiltInRegistries.BLOCK_ENTITY_TYPE,
-				BcsFurnishings.id("doll"),
-				FabricBlockEntityTypeBuilder.create(DollBlockEntity::new, registeredBlocks.toArray(Block[]::new)).build()
-		);
-
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, FabricItemGroup.builder()
-				.title(Component.translatable("itemGroup.bcs_furnishings.dolls_phase_1"))
-				.icon(() -> new ItemStack(ITEMS.getFirst()))
-				.displayItems((parameters, output) -> {
-					for (DollBlockItem item : ITEMS) {
-						output.accept(item);
-					}
-				})
-				.build());
-	}
-
-	public static List<DollBlockItem> items() {
-		return Collections.unmodifiableList(ITEMS);
-	}
-
-	public static List<DollBlock> blocks() {
-		return Collections.unmodifiableList(BLOCKS);
 	}
 
 	private static ItemLore grayLore(String... keys) {

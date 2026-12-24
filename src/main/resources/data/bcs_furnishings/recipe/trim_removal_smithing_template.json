@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ECE",
-    "ECE",
-    "EEE"
+    "CEC",
+    "CEC",
+    "CCC"
   ],
   "key": {
     "E": "minecraft:ender_eye",

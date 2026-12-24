@@ -2,7 +2,11 @@ package cc.fox.bcsfurnishings.head;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
 import cc.fox.bcsfurnishings.doll.BallDollCatalog;
+import cc.fox.bcsfurnishings.doll.DollBlockItem;
+import cc.fox.bcsfurnishings.doll.DollBlocks;
 import cc.fox.bcsfurnishings.doll.DollEntry;
+import cc.fox.bcsfurnishings.fashion.FashionItem;
+import cc.fox.bcsfurnishings.fashion.FashionItems;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -87,6 +91,12 @@ public final class BallHeads {
 				.icon(() -> new ItemStack(ITEMS.getFirst()))
 				.displayItems((parameters, output) -> {
 					for (BallHeadItem item : ITEMS) {
+						output.accept(item);
+					}
+					for (DollBlockItem item : DollBlocks.phase2Items()) {
+						output.accept(item);
+					}
+					for (FashionItem item : FashionItems.items()) {
 						output.accept(item);
 					}
 				})

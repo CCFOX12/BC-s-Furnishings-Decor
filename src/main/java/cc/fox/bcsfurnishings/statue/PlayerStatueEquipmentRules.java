@@ -2,7 +2,9 @@ package cc.fox.bcsfurnishings.statue;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
 import cc.fox.bcsfurnishings.doll.DollTags;
-import cc.fox.bcsfurnishings.fashion.FashionTags;
+import cc.fox.bcsfurnishings.fashion.FashionCatalog;
+import cc.fox.bcsfurnishings.fashion.FashionEntry;
+import cc.fox.bcsfurnishings.fashion.FashionKind;
 import cc.fox.bcsfurnishings.head.BallTags;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -34,13 +36,19 @@ public final class PlayerStatueEquipmentRules {
 	public static boolean isBlockedDecor(ItemStack stack) {
 		return stack.is(DollTags.ITEMS)
 				|| stack.is(BallTags.ITEMS)
-				|| stack.is(FashionTags.ITEMS)
 				|| PlayerStatueBlocks.isStatue(stack);
 	}
 
 	public static @Nullable EquipmentSlot resolveArmorSlot(ItemStack stack) {
 		if (stack.isEmpty() || isBlockedDecor(stack)) {
 			return null;
+		}
+		FashionEntry fashion = FashionCatalog.of(stack);
+		if (fashion != null && fashion.kind() == FashionKind.TEXTURE) {
+			return switch (fashion.slot()) {
+				case HEAD, CHEST, LEGS, FEET -> fashion.slot();
+				default -> null;
+			};
 		}
 		if (stack.is(Items.CARVED_PUMPKIN) || stack.is(ItemTags.SKULLS)) {
 			return EquipmentSlot.HEAD;

@@ -1,3 +1,6 @@
 {
-  "parent": "minecraft:item/music_disc_cat"
+  "parent": "minecraft:item/template_music_disc",
+  "textures": {
+    "layer0": "bcs_furnishings:item/music_disc_stars_and_stripes_forever"
+  }
 }

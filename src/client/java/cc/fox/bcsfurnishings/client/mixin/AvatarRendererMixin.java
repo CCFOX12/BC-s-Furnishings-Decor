@@ -43,6 +43,7 @@ public class AvatarRendererMixin {
 				&& !(minecraft.screen instanceof AbstractContainerScreen<?>);
 		state.setData(DollClientData.HIDE_HEAD_DOLL, hideFirstPerson);
 		state.setData(DollClientData.HEAD_DOLL_STATE, null);
+		state.setData(DollClientData.HEAD_DOLL_TRANSFORM, null);
 		state.setData(BallClientData.HEAD_BALL_STATE, null);
 		state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
 
@@ -52,6 +53,7 @@ public class AvatarRendererMixin {
 			ItemStackRenderState dollState = new ItemStackRenderState();
 			minecraft.getItemModelResolver().updateForLiving(dollState, cosmetic, ItemDisplayContext.HEAD, entity);
 			state.setData(DollClientData.HEAD_DOLL_STATE, dollState);
+			state.setData(DollClientData.HEAD_DOLL_TRANSFORM, DollClientData.headTransformFor(cosmetic));
 			state.headItem.clear();
 			state.wornHeadType = null;
 		} else if (cosmetic.is(FashionTags.ITEMS)) {

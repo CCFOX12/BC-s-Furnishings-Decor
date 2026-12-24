@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:purpur_block"
+  },
+  "result": {
+    "id": "bcs_furnishings:purpur_block_display_stand",
+    "count": 4
+  }
+}

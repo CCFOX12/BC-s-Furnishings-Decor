@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AbstractContainerMenuLastSlotsAccessor",
+		"ArmorStandRendererMixin",
 		"AvatarRendererMixin",
 		"ClientLevelAccessor",
 		"CreativeInventoryFashionMixin",
@@ -17,7 +18,8 @@
 		"LevelEventHandlerAccessor",
 		"LevelEventHandlerMixin",
 		"LivingEntityRendererMixin",
-		"PlayerSkinRenderCacheMixin"
+		"PlayerSkinRenderCacheMixin",
+		"SpecialModelRenderersAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

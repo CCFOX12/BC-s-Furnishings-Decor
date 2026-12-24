@@ -12,6 +12,18 @@
     "bcs_furnishings:pale_oak_display_stand",
     "bcs_furnishings:bamboo_display_stand",
     "bcs_furnishings:crimson_display_stand",
-    "bcs_furnishings:warped_display_stand"
+    "bcs_furnishings:warped_display_stand",
+    "bcs_furnishings:stripped_oak_log_display_stand",
+    "bcs_furnishings:stripped_spruce_log_display_stand",
+    "bcs_furnishings:stripped_birch_log_display_stand",
+    "bcs_furnishings:stripped_jungle_log_display_stand",
+    "bcs_furnishings:stripped_acacia_log_display_stand",
+    "bcs_furnishings:stripped_dark_oak_log_display_stand",
+    "bcs_furnishings:stripped_mangrove_log_display_stand",
+    "bcs_furnishings:stripped_cherry_log_display_stand",
+    "bcs_furnishings:stripped_pale_oak_log_display_stand",
+    "bcs_furnishings:stripped_crimson_stem_display_stand",
+    "bcs_furnishings:stripped_warped_stem_display_stand",
+    "bcs_furnishings:stripped_bamboo_block_display_stand"
   ]
 }

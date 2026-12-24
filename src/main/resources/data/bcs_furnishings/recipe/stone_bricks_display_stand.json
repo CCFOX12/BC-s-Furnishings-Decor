@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:stone_bricks"
+  },
+  "result": {
+    "id": "bcs_furnishings:stone_bricks_display_stand",
+    "count": 4
+  }
+}

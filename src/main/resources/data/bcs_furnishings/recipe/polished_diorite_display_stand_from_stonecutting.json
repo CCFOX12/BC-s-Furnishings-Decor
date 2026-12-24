@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:polished_diorite",
+  "result": {
+    "id": "bcs_furnishings:polished_diorite_display_stand",
+    "count": 1
+  }
+}

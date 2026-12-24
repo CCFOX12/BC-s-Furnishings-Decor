@@ -1,7 +1,6 @@
 package cc.fox.bcsfurnishings.gacha;
 
 import com.mojang.serialization.MapCodec;
-import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -57,15 +56,8 @@ public class GachaCapsuleBlock extends Block {
 	}
 
 	@Override
-	protected void onExplosionHit(
-			BlockState state,
-			ServerLevel level,
-			BlockPos pos,
-			Explosion explosion,
-			BiConsumer<ItemStack, BlockPos> dropConsumer
-	) {
+	public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
 		popPrize(level, pos);
-		super.onExplosionHit(state, level, pos, explosion, dropConsumer);
 	}
 
 	private static void popPrize(ServerLevel level, BlockPos pos) {

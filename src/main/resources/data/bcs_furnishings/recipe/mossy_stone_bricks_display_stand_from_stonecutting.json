@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:mossy_stone_bricks",
+  "result": {
+    "id": "bcs_furnishings:mossy_stone_bricks_display_stand",
+    "count": 1
+  }
+}

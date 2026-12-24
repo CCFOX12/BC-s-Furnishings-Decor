@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:quartz_block",
+  "result": {
+    "id": "bcs_furnishings:quartz_block_display_stand",
+    "count": 1
+  }
+}

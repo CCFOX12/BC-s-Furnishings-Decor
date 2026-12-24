@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "#bcs_furnishings:doll_recycle_8_diamonds",
+  "result": {
+    "count": 8,
+    "id": "minecraft:diamond"
+  }
+}

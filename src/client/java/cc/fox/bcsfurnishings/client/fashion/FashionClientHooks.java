@@ -7,8 +7,10 @@ import cc.fox.bcsfurnishings.fashion.HideArmorPayload;
 import dev.emi.trinkets.SurvivalTrinketSlot;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -32,11 +34,17 @@ public final class FashionClientHooks {
 	}
 
 	public static void register() {
+		FashionItemRenderers.register();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> FashionSkinCache.tick());
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(
 				BcsFurnishings.id("fashion_skins"),
 				(ResourceManagerReloadListener) manager -> FashionSkinCache.clear()
 		);
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
+			if (renderer instanceof ArmorStandRenderer armorStandRenderer) {
+				helper.register(new ArmorStandFashionLayer(armorStandRenderer, context.getModelSet()));
+			}
+		});
 	}
 
 	public static @Nullable Button createHideArmorButton(AbstractContainerMenu menu, int leftPos, int topPos) {

@@ -25,12 +25,18 @@ public final class CraftEnchantments {
 			Registries.ENCHANTMENT, BcsFurnishings.id("carpentry"));
 	public static final ResourceKey<Enchantment> MASONRY = ResourceKey.create(
 			Registries.ENCHANTMENT, BcsFurnishings.id("masonry"));
+	public static final ResourceKey<Enchantment> SILK_BLADE = ResourceKey.create(
+			Registries.ENCHANTMENT, BcsFurnishings.id("silk_blade"));
 	public static final TagKey<Block> CARPENTER_EDITABLE = TagKey.create(
 			Registries.BLOCK, BcsFurnishings.id("carpenter_editable"));
 	public static final TagKey<Block> MASON_EDITABLE = TagKey.create(
 			Registries.BLOCK, BcsFurnishings.id("mason_editable"));
+	public static final TagKey<Block> SILK_BLADE_PLANTS = TagKey.create(
+			Registries.BLOCK, BcsFurnishings.id("silk_blade_plants"));
 	public static final TagKey<Item> MASON_CRAFT_MATERIALS = TagKey.create(
 			Registries.ITEM, BcsFurnishings.id("mason_craft_materials"));
+	public static final TagKey<Item> SILK_BLADE_CRAFT_MATERIALS = TagKey.create(
+			Registries.ITEM, BcsFurnishings.id("silk_blade_craft_materials"));
 	public static RecipeSerializer<UniqueRingBookRecipe> UNIQUE_RING_BOOK;
 
 	private CraftEnchantments() {
@@ -48,6 +54,7 @@ public final class CraftEnchantments {
 			HolderLookup.Provider holders = entries.getContext().holders();
 			entries.accept(book(holders, CARPENTRY));
 			entries.accept(book(holders, MASONRY));
+			entries.accept(book(holders, SILK_BLADE));
 		});
 	}
 
@@ -62,7 +69,9 @@ public final class CraftEnchantments {
 
 	public static boolean isOurs(Enchantment enchantment, HolderLookup.Provider registries) {
 		HolderLookup.RegistryLookup<Enchantment> lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
-		return same(lookup, CARPENTRY, enchantment) || same(lookup, MASONRY, enchantment);
+		return same(lookup, CARPENTRY, enchantment)
+				|| same(lookup, MASONRY, enchantment)
+				|| same(lookup, SILK_BLADE, enchantment);
 	}
 
 	public static boolean onlyOurs(ItemStack stack) {
@@ -71,7 +80,7 @@ public final class CraftEnchantments {
 			return false;
 		}
 		for (Holder<Enchantment> holder : enchantments.keySet()) {
-			if (!holder.is(CARPENTRY) && !holder.is(MASONRY)) {
+			if (!holder.is(CARPENTRY) && !holder.is(MASONRY) && !holder.is(SILK_BLADE)) {
 				return false;
 			}
 		}

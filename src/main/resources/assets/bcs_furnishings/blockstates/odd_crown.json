@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/odd_crown"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/odd_crown"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/odd_crown"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/odd_crown"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/odd_crown"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/odd_crown"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/odd_crown"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/odd_crown"
+    }
+  }
+}

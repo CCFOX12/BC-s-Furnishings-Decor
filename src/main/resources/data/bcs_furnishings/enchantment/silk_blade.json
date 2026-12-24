@@ -1,0 +1,20 @@
+{
+  "anvil_cost": 0,
+  "description": {
+    "translate": "enchantment.bcs_furnishings.silk_blade"
+  },
+  "max_cost": {
+    "base": 65,
+    "per_level_above_first": 0
+  },
+  "max_level": 1,
+  "min_cost": {
+    "base": 25,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "minecraft:shears",
+  "weight": 1
+}

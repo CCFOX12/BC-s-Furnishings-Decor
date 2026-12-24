@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:gilded_blackstone",
+  "result": {
+    "id": "bcs_furnishings:gilded_blackstone_display_stand",
+    "count": 1
+  }
+}

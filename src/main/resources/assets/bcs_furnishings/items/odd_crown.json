@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/odd_crown",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

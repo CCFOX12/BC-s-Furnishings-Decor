@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "XXX"
+  ],
+  "key": {
+    "X": "minecraft:chiseled_quartz_block"
+  },
+  "result": {
+    "id": "bcs_furnishings:chiseled_quartz_block_display_stand",
+    "count": 4
+  }
+}

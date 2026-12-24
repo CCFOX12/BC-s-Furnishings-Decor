@@ -67,7 +67,7 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
 		int cost = StackedTrims.glowInkCost(base);
 		if (cost > 0
 				&& addition.getCount() >= cost
-				&& StackedTrims.glowMask(taken) != StackedTrims.glowMask(base)) {
+				&& (taken.isEmpty() || StackedTrims.glowMask(taken) != StackedTrims.glowMask(base))) {
 			glowInkCost.set(cost);
 		}
 	}

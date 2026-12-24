@@ -10,7 +10,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -72,6 +74,11 @@ public class UniqueRingBookRecipe extends CustomRecipe {
 		}
 		ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
 		book.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		Identifier id = this.enchantment.identifier();
+		book.set(DataComponents.ITEM_NAME, Component.translatable(
+				"item.bcs_furnishings.enchanted_book_preview",
+				Component.translatable("enchantment." + id.getNamespace() + "." + id.getPath())
+		));
 		return List.of(new ShapedCraftingRecipeDisplay(
 				3,
 				3,

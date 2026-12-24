@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:polished_andesite",
+  "result": {
+    "id": "bcs_furnishings:polished_andesite_display_stand",
+    "count": 1
+  }
+}

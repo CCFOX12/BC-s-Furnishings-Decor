@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:cobblestone",
+  "result": {
+    "id": "bcs_furnishings:cobblestone_display_stand",
+    "count": 1
+  }
+}

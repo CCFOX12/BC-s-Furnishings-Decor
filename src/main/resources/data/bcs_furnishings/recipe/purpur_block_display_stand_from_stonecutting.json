@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:purpur_block",
+  "result": {
+    "id": "bcs_furnishings:purpur_block_display_stand",
+    "count": 1
+  }
+}

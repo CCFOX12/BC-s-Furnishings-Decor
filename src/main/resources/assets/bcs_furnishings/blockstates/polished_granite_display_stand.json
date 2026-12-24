@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "enclosed=false": {
+      "model": "bcs_furnishings:block/polished_granite_display_stand"
+    },
+    "enclosed=true": {
+      "model": "bcs_furnishings:block/polished_granite_display_stand"
+    }
+  }
+}

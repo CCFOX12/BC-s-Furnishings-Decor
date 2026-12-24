@@ -73,7 +73,6 @@ public class TrimGlowRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	@SuppressWarnings("deprecation")
 	public List<RecipeDisplay> display() {
 		return List.of(new SmithingRecipeDisplay(
 				SlotDisplay.Empty.INSTANCE,
@@ -103,7 +102,6 @@ public class TrimGlowRecipe implements SmithingRecipe {
 		}
 
 		@Override
-		@SuppressWarnings("deprecation")
 		public StreamCodec<RegistryFriendlyByteBuf, TrimGlowRecipe> streamCodec() {
 			return STREAM_CODEC;
 		}

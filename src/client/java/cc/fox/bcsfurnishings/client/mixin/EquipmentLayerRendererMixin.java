@@ -1,11 +1,13 @@
 package cc.fox.bcsfurnishings.client.mixin;
 
+import cc.fox.bcsfurnishings.client.trim.ExtraTrimKey;
 import cc.fox.bcsfurnishings.trim.StackedTrims;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
@@ -19,8 +21,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
@@ -40,10 +42,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class EquipmentLayerRendererMixin {
 	@Unique
 	private TextureAtlas bcsfurnishings$armorTrimsAtlas;
+	@Unique
+	private Function<ExtraTrimKey, TextureAtlasSprite> bcsfurnishings$extraTrimSpriteLookup;
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void bcsfurnishings$captureAtlas(EquipmentAssetManager assets, TextureAtlas atlas, CallbackInfo ci) {
 		this.bcsfurnishings$armorTrimsAtlas = atlas;
+		this.bcsfurnishings$extraTrimSpriteLookup = Util.memoize(key ->
+				atlas.getSprite(key.trim().layerAssetId(key.layerType().trimAssetPrefix(), key.equipmentAsset()))
+		);
 	}
 
 	@WrapOperation(
@@ -68,7 +75,10 @@ public class EquipmentLayerRendererMixin {
 			@Local(argsOnly = true, ordinal = 1) int outlineColor
 	) {
 		List<ArmorTrim> extras = stack.get(StackedTrims.EXTRA_TRIMS);
-		if (extras == null || extras.isEmpty() || this.bcsfurnishings$armorTrimsAtlas == null) {
+		if (extras == null
+				|| extras.isEmpty()
+				|| this.bcsfurnishings$armorTrimsAtlas == null
+				|| this.bcsfurnishings$extraTrimSpriteLookup == null) {
 			return original.call(collector, order);
 		}
 		int nextOrder = order;
@@ -81,8 +91,9 @@ public class EquipmentLayerRendererMixin {
 			int layerLight = StackedTrims.isLayerGlowing(stack, layerIdx++)
 					? LightTexture.FULL_BRIGHT
 					: packedLight;
-			Identifier spriteId = extra.layerAssetId(layerType.trimAssetPrefix(), equipmentAsset);
-			TextureAtlasSprite sprite = this.bcsfurnishings$armorTrimsAtlas.getSprite(spriteId);
+			TextureAtlasSprite sprite = this.bcsfurnishings$extraTrimSpriteLookup.apply(
+					new ExtraTrimKey(extra, layerType, equipmentAsset)
+			);
 			RenderType renderType = Sheets.armorTrimsSheet(extra.pattern().value().decal());
 			original.call(collector, nextOrder++).submitModel(
 					model,

@@ -1,6 +1,7 @@
 package cc.fox.bcsfurnishings.client.statue;
 
 import cc.fox.bcsfurnishings.client.mixin.EntityRenderDispatcherAccessor;
+import cc.fox.bcsfurnishings.fashion.FashionTags;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlock;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlockEntity;
 import cc.fox.bcsfurnishings.statue.PlayerStatuePoses;
@@ -146,8 +147,11 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 		copyArmor(blockEntity, EquipmentSlot.LEGS, stack -> state.legsArmor = stack);
 		copyArmor(blockEntity, EquipmentSlot.FEET, stack -> state.feetArmor = stack);
 		ItemStack head = blockEntity.getEquipment(EquipmentSlot.HEAD);
+		if (head.is(FashionTags.ITEMS)) {
+			return;
+		}
 		if (HumanoidArmorLayer.shouldRender(head, EquipmentSlot.HEAD)) {
-			state.headArmor = head.copy();
+			state.headArmor = head;
 			return;
 		}
 		if (head.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock skull) {
@@ -170,7 +174,7 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 	private static void copyArmor(PlayerStatueBlockEntity blockEntity, EquipmentSlot slot, java.util.function.Consumer<ItemStack> setter) {
 		ItemStack stack = blockEntity.getEquipment(slot);
 		if (HumanoidArmorLayer.shouldRender(stack, slot)) {
-			setter.accept(stack.copy());
+			setter.accept(stack);
 		}
 	}
 
@@ -345,7 +349,7 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 
 	@Override
 	public int getViewDistance() {
-		return 64;
+		return 48;
 	}
 
 	@Override

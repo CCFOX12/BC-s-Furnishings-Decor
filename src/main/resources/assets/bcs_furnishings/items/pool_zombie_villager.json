@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "bcs_furnishings:item/pool_zombie_villager",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

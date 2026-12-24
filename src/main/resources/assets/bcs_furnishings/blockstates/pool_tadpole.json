@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/pool_tadpole"
+    }
+  }
+}

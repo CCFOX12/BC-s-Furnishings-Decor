@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:dark_prismarine",
+  "result": {
+    "id": "bcs_furnishings:dark_prismarine_display_stand",
+    "count": 1
+  }
+}

@@ -68,7 +68,7 @@ public final class PlayerSkinStore {
 	private static final Map<UUID, Entry> BY_ID = new ConcurrentHashMap<>();
 	private static final Map<String, UUID> BY_NAME = new ConcurrentHashMap<>();
 	private static final ConcurrentHashMap<String, Long> PNG_RETRY_AFTER = new ConcurrentHashMap<>();
-	private static final ConcurrentHashMap<UUID, Object> ID_LOCKS = new ConcurrentHashMap<>();
+	private static final Object[] ID_LOCK_STRIPES = createLockStripes(64);
 	private static final Map<UUID, ArrayDeque<CachedSkinPayload>> SEND_QUEUES = new LinkedHashMap<>();
 	private static final long SESSION_COOLDOWN_MS = Duration.ofMinutes(5).toMillis();
 	private static volatile long sessionBlockedUntil;
@@ -115,7 +115,6 @@ public final class PlayerSkinStore {
 		BY_ID.clear();
 		BY_NAME.clear();
 		PNG_RETRY_AFTER.clear();
-		ID_LOCKS.clear();
 		sessionBlockedUntil = 0L;
 		loadAll(dir);
 		BcsFurnishings.LOGGER.info("Loaded {} cached player skins from {}", BY_ID.size(), dir);
@@ -131,7 +130,6 @@ public final class PlayerSkinStore {
 		BY_ID.clear();
 		BY_NAME.clear();
 		PNG_RETRY_AFTER.clear();
-		ID_LOCKS.clear();
 		SEND_QUEUES.clear();
 		sessionBlockedUntil = 0L;
 	}
@@ -567,8 +565,7 @@ public final class PlayerSkinStore {
 			return null;
 		}
 		UUID id = profile.id();
-		Object lock = ID_LOCKS.computeIfAbsent(id, ignored -> new Object());
-		synchronized (lock) {
+		synchronized (lockFor(id)) {
 			return storeLocked(profile, textures, meta, forceRetry);
 		}
 	}
@@ -624,6 +621,9 @@ public final class PlayerSkinStore {
 			index(stored);
 			persist(stored, bytesChanged || previous == null || previous.png.length == 0);
 			return new Stored(stored, bytesChanged || nameChanged || slimChanged);
+		}
+		if (PNG_RETRY_AFTER.size() > 512) {
+			PNG_RETRY_AFTER.entrySet().removeIf(e -> e.getValue() <= now);
 		}
 		PNG_RETRY_AFTER.put(retryKey, now + PNG_RETRY_MS);
 		if (previous != null) {
@@ -837,14 +837,22 @@ public final class PlayerSkinStore {
 		}
 		CachedSkinPayload payload = entry.payload();
 		for (ServerPlayer player : minecraftServer.getPlayerList().getPlayers()) {
-			ArrayDeque<CachedSkinPayload> queue = SEND_QUEUES.get(player.getUUID());
-			if (queue != null) {
-				queue.removeIf(queued -> queued.id().equals(entry.id));
-				queue.offerLast(payload);
-			} else {
-				ServerPlayNetworking.send(player, payload);
-			}
+			ArrayDeque<CachedSkinPayload> queue = SEND_QUEUES.computeIfAbsent(player.getUUID(), id -> new ArrayDeque<>());
+			queue.removeIf(queued -> queued.id().equals(entry.id));
+			queue.offerLast(payload);
 		}
+	}
+
+	private static Object[] createLockStripes(int count) {
+		Object[] stripes = new Object[count];
+		for (int i = 0; i < count; i++) {
+			stripes[i] = new Object();
+		}
+		return stripes;
+	}
+
+	private static Object lockFor(UUID id) {
+		return ID_LOCK_STRIPES[Math.floorMod(id.hashCode(), ID_LOCK_STRIPES.length)];
 	}
 
 	private static @Nullable Property texturesOf(GameProfile profile) {

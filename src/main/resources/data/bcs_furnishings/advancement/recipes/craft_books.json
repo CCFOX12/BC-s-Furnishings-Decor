@@ -16,7 +16,8 @@
   "rewards": {
     "recipes": [
       "bcs_furnishings:carpentry_book",
-      "bcs_furnishings:masonry_book"
+      "bcs_furnishings:masonry_book",
+      "bcs_furnishings:silk_blade_book"
     ]
   }
 }

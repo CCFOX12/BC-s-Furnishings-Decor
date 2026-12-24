@@ -1,4 +1,11 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "bcs_furnishings:christmas_hat_head",
+    "bcs_furnishings:pinecone_head",
+    "bcs_furnishings:red_berry_head",
+    "bcs_furnishings:bell_head",
+    "bcs_furnishings:snowflake_head",
+    "bcs_furnishings:antlers_head"
+  ]
 }

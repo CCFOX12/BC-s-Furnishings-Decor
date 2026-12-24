@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_recycle_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#bcs_furnishings:doll_recycle_4_diamonds"
+          }
+        ]
+      }
+    },
+    "has_recycle_8": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#bcs_furnishings:doll_recycle_8_diamonds"
+          }
+        ]
+      }
+    },
+    "has_group_photo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bcs_furnishings:group_photo_xd"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_recycle_4",
+      "has_recycle_8",
+      "has_group_photo"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bcs_furnishings:doll_recycle_4_diamonds",
+      "bcs_furnishings:doll_recycle_8_diamonds",
+      "bcs_furnishings:group_photo_xd_to_netherite_ingot"
+    ]
+  }
+}

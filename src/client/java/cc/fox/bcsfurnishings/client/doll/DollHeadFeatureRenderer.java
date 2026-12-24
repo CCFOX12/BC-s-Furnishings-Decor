@@ -25,13 +25,18 @@ public class DollHeadFeatureRenderer extends RenderLayer<AvatarRenderState, Play
 			return;
 		}
 
+		DollClientData.HeadDollTransform transform = state.getData(DollClientData.HEAD_DOLL_TRANSFORM);
+		if (transform == null) {
+			transform = DollClientData.DEFAULT_TRANSFORM;
+		}
+
 		PlayerModel model = this.getParentModel();
 		poseStack.pushPose();
 		model.root().translateAndRotate(poseStack);
 		model.translateToHead(poseStack);
-		poseStack.translate(0.0F, DollClientData.HEAD_SIT_Y, 0.0F);
-		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-		poseStack.scale(DollClientData.HEAD_SCALE, -DollClientData.HEAD_SCALE, -DollClientData.HEAD_SCALE);
+		poseStack.translate(transform.offsetX(), transform.offsetY(), transform.offsetZ());
+		poseStack.mulPose(Axis.YP.rotationDegrees(transform.yRotDeg()));
+		poseStack.scale(transform.scale(), -transform.scale(), -transform.scale());
 		dollState.submit(poseStack, renderTasks, packedLight, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		poseStack.popPose();
 	}

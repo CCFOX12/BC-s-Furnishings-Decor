@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:kuluservski_youoii_yu_mur_mumu_grace060824_xd",
+  "result": {
+    "count": 1,
+    "id": "minecraft:player_head",
+    "components": {
+      "minecraft:profile": {
+        "name": "Mur_MuMu"
+      }
+    }
+  }
+}

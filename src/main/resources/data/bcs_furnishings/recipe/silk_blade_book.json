@@ -1,0 +1,6 @@
+{
+  "type": "bcs_furnishings:unique_ring_book",
+  "category": "misc",
+  "ingredient_tag": "#bcs_furnishings:silk_blade_craft_materials",
+  "enchantment": "bcs_furnishings:silk_blade"
+}

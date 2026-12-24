@@ -4,46 +4,55 @@ import cc.fox.bcsfurnishings.BcsFurnishings;
 import cc.fox.bcsfurnishings.fashion.FashionCatalog;
 import cc.fox.bcsfurnishings.fashion.FashionEntry;
 import cc.fox.bcsfurnishings.fashion.FashionKind;
+import cc.fox.bcsfurnishings.fashion.FashionRegion;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public final class FashionSkinComposer {
 	private static final int SKIN = 64;
-	private static final int OPAQUE = 8;
-	private static final int[][] PAIRS = {
-			{0, 0, 32, 0, 32, 16},
-			{0, 16, 0, 32, 16, 16},
-			{16, 16, 16, 32, 24, 16},
-			{40, 16, 40, 32, 16, 16},
-			{16, 48, 0, 48, 16, 16},
-			{32, 48, 48, 48, 16, 16}
-	};
-	private static final Map<String, NativeImage> FASHION_IMAGES = new HashMap<>();
+	private static final int PUNCH_INNER = 200;
+	private static final int PUNCH_OUTER = 8;
+	private static final Map<Identifier, NativeImage> FASHION_IMAGES = new HashMap<>();
 
 	private FashionSkinComposer() {
 	}
 
-	public static NativeImage bake(ClientAsset.Texture body, ItemStack[] pieces) {
+	public static @Nullable NativeImage bake(ClientAsset.Texture body, ItemStack[] pieces, boolean slim) {
 		NativeImage dest = openBody(body);
 		if (dest == null) {
 			return null;
 		}
-		for (ItemStack piece : pieces) {
-			FashionEntry entry = FashionCatalog.of(piece);
-			if (entry == null || entry.kind() != FashionKind.TEXTURE) {
-				continue;
-			}
-			NativeImage fashion = fashionImage(entry);
-			if (fashion != null) {
-				overlay(dest, fashion);
-			}
+		overlayPieces(dest, pieces, slim, true);
+		return dest;
+	}
+
+	public static @Nullable NativeImage bake(Identifier baseTexture, ItemStack[] pieces, boolean slim) {
+		NativeImage dest = openIdentifier(baseTexture);
+		if (dest == null) {
+			return null;
+		}
+		overlayPieces(dest, pieces, slim, true);
+		return dest;
+	}
+
+	public static @Nullable NativeImage bakeClothingOnly(ItemStack[] pieces, boolean slim) {
+		if (pieces == null || pieces.length == 0) {
+			return null;
+		}
+		NativeImage dest = new NativeImage(SKIN, SKIN, true);
+		if (!overlayPieces(dest, pieces, slim, false)) {
+			dest.close();
+			return null;
 		}
 		return dest;
 	}
@@ -55,36 +64,59 @@ public final class FashionSkinComposer {
 		FASHION_IMAGES.clear();
 	}
 
-	private static NativeImage fashionImage(FashionEntry entry) {
-		NativeImage cached = FASHION_IMAGES.get(entry.id());
+	private static boolean overlayPieces(NativeImage dest, ItemStack[] pieces, boolean slim, boolean punchOutOuter) {
+		boolean any = false;
+		for (ItemStack piece : pieces) {
+			if (piece == null || piece.isEmpty()) {
+				continue;
+			}
+			FashionEntry entry = FashionCatalog.of(piece);
+			if (entry == null || entry.kind() != FashionKind.TEXTURE) {
+				continue;
+			}
+			NativeImage fashion = fashionImage(entry.texturePath(slim));
+			if (fashion == null) {
+				continue;
+			}
+			overlay(dest, fashion, entry.region(), entry.bootRows(), punchOutOuter);
+			any = true;
+		}
+		return any;
+	}
+
+	private static NativeImage fashionImage(Identifier path) {
+		NativeImage cached = FASHION_IMAGES.get(path);
 		if (cached != null) {
 			return cached;
 		}
-		NativeImage loaded = loadResource(entry.texturePath());
+		NativeImage loaded = loadResource(path);
 		if (loaded == null) {
-			BcsFurnishings.LOGGER.warn("Missing fashion texture {}", entry.texturePath());
+			BcsFurnishings.LOGGER.warn("Missing fashion texture {}", path);
 			return null;
 		}
 		NativeImage normalized = normalizeOwned(loaded);
-		FASHION_IMAGES.put(entry.id(), normalized);
+		FASHION_IMAGES.put(path, normalized);
 		return normalized;
 	}
 
 	private static NativeImage openBody(ClientAsset.Texture body) {
-		NativeImage fromPack = loadResource(body.texturePath());
+		return openIdentifier(body.texturePath());
+	}
+
+	private static @Nullable NativeImage openIdentifier(Identifier path) {
+		NativeImage fromPack = loadResource(path);
 		if (fromPack != null) {
 			return normalizeOwned(fromPack);
 		}
-		if (Minecraft.getInstance().getTextureManager().getTexture(body.texturePath())
-				instanceof net.minecraft.client.renderer.texture.DynamicTexture dynamic
+		if (Minecraft.getInstance().getTextureManager().getTexture(path) instanceof DynamicTexture dynamic
 				&& dynamic.getPixels() != null) {
 			return normalizeOwned(copyImage(dynamic.getPixels()));
 		}
-		BcsFurnishings.LOGGER.warn("Could not read player skin {}", body.texturePath());
+		BcsFurnishings.LOGGER.warn("Could not read player skin {}", path);
 		return null;
 	}
 
-	private static NativeImage loadResource(net.minecraft.resources.Identifier id) {
+	private static NativeImage loadResource(Identifier id) {
 		try {
 			TextureContents contents = TextureContents.load(Minecraft.getInstance().getResourceManager(), id);
 			try {
@@ -139,31 +171,83 @@ public final class FashionSkinComposer {
 		return dest;
 	}
 
-	private static void overlay(NativeImage dest, NativeImage fashion) {
-		for (int y = 0; y < SKIN; y++) {
-			for (int x = 0; x < SKIN; x++) {
-				int pixel = fashion.getPixel(x, y);
-				if (ARGB.alpha(pixel) >= OPAQUE) {
-					dest.setPixel(x, y, pixel);
+	private static void overlay(
+			NativeImage dest,
+			NativeImage fashion,
+			FashionRegion region,
+			int bootRows,
+			boolean punchOutOuter
+	) {
+		int width = Math.min(SKIN, Math.min(dest.getWidth(), fashion.getWidth()));
+		int height = Math.min(SKIN, Math.min(dest.getHeight(), fashion.getHeight()));
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				if (!region.containsPixel(x, y, bootRows)) {
+					continue;
 				}
+				blendSrcOver(dest, x, y, fashion.getPixel(x, y));
 			}
 		}
-		for (int[] pair : PAIRS) {
+		if (!punchOutOuter) {
+			return;
+		}
+		for (int[] pair : region.layerPairs()) {
 			int innerX = pair[0];
 			int innerY = pair[1];
 			int outerX = pair[2];
 			int outerY = pair[3];
-			int width = pair[4];
-			int height = pair[5];
-			for (int y = 0; y < height; y++) {
-				for (int x = 0; x < width; x++) {
-					int inner = fashion.getPixel(innerX + x, innerY + y);
-					int outer = fashion.getPixel(outerX + x, outerY + y);
-					if (ARGB.alpha(inner) >= OPAQUE && ARGB.alpha(outer) < OPAQUE) {
-						dest.setPixel(outerX + x, outerY + y, 0);
+			int pairWidth = pair[4];
+			int pairHeight = pair[5];
+			for (int y = 0; y < pairHeight; y++) {
+				for (int x = 0; x < pairWidth; x++) {
+					int ix = innerX + x;
+					int iy = innerY + y;
+					int ox = outerX + x;
+					int oy = outerY + y;
+					if (!region.containsPixel(ix, iy, bootRows)) {
+						continue;
+					}
+					if (!inBounds(fashion, ix, iy) || !inBounds(fashion, ox, oy) || !inBounds(dest, ox, oy)) {
+						continue;
+					}
+					int inner = fashion.getPixel(ix, iy);
+					int outer = fashion.getPixel(ox, oy);
+					if (ARGB.alpha(inner) >= PUNCH_INNER && ARGB.alpha(outer) < PUNCH_OUTER) {
+						dest.setPixel(ox, oy, 0);
 					}
 				}
 			}
 		}
+	}
+
+	private static void blendSrcOver(NativeImage dest, int x, int y, int src) {
+		int srcA = ARGB.alpha(src);
+		if (srcA == 0) {
+			return;
+		}
+		if (srcA == 255) {
+			dest.setPixel(x, y, src);
+			return;
+		}
+		int dst = dest.getPixel(x, y);
+		int dstA = ARGB.alpha(dst);
+		int invSrc = 255 - srcA;
+		int outA = srcA + dstA * invSrc / 255;
+		if (outA == 0) {
+			dest.setPixel(x, y, 0);
+			return;
+		}
+		int outR = (ARGB.red(src) * srcA + ARGB.red(dst) * dstA * invSrc / 255) / outA;
+		int outG = (ARGB.green(src) * srcA + ARGB.green(dst) * dstA * invSrc / 255) / outA;
+		int outB = (ARGB.blue(src) * srcA + ARGB.blue(dst) * dstA * invSrc / 255) / outA;
+		dest.setPixel(x, y, ARGB.color(outA, clamp(outR), clamp(outG), clamp(outB)));
+	}
+
+	private static boolean inBounds(NativeImage image, int x, int y) {
+		return x >= 0 && y >= 0 && x < image.getWidth() && y < image.getHeight();
+	}
+
+	private static int clamp(int value) {
+		return Math.max(0, Math.min(255, value));
 	}
 }

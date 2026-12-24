@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "#texture"
+    "particle": "#side"
   },
   "elements": [
     {
@@ -23,7 +23,7 @@
             15,
             15
           ],
-          "texture": "#texture",
+          "texture": "#top",
           "cullface": "down"
         },
         "up": {
@@ -33,7 +33,7 @@
             15,
             15
           ],
-          "texture": "#texture"
+          "texture": "#top"
         },
         "north": {
           "uv": [
@@ -42,7 +42,7 @@
             15,
             16
           ],
-          "texture": "#texture"
+          "texture": "#side"
         },
         "south": {
           "uv": [
@@ -51,7 +51,7 @@
             15,
             16
           ],
-          "texture": "#texture"
+          "texture": "#side"
         },
         "west": {
           "uv": [
@@ -60,7 +60,7 @@
             15,
             16
           ],
-          "texture": "#texture"
+          "texture": "#side"
         },
         "east": {
           "uv": [
@@ -69,7 +69,7 @@
             15,
             16
           ],
-          "texture": "#texture"
+          "texture": "#side"
         }
       }
     },
@@ -92,7 +92,7 @@
             14,
             14
           ],
-          "texture": "#texture"
+          "texture": "#top"
         },
         "north": {
           "uv": [
@@ -101,7 +101,7 @@
             14,
             15
           ],
-          "texture": "#texture"
+          "texture": "#side"
         },
         "south": {
           "uv": [
@@ -110,7 +110,7 @@
             14,
             15
           ],
-          "texture": "#texture"
+          "texture": "#side"
         },
         "west": {
           "uv": [
@@ -119,7 +119,7 @@
             14,
             15
           ],
-          "texture": "#texture"
+          "texture": "#side"
         },
         "east": {
           "uv": [
@@ -128,7 +128,7 @@
             14,
             15
           ],
-          "texture": "#texture"
+          "texture": "#side"
         }
       }
     }

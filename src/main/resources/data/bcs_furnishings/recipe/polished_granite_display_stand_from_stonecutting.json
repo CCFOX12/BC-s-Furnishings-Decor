@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:polished_granite",
+  "result": {
+    "id": "bcs_furnishings:polished_granite_display_stand",
+    "count": 1
+  }
+}

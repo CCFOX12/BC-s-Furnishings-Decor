@@ -1,12 +1,14 @@
 package cc.fox.bcsfurnishings.client.decor;
 
 import cc.fox.bcsfurnishings.decor.DecorBlocks;
-import cc.fox.bcsfurnishings.decor.DisplayStandBlockEntity;
 import cc.fox.bcsfurnishings.decor.DisplayStandClientOpen;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
@@ -35,17 +37,22 @@ public final class DecorClientHooks {
 		for (var light : DecorBlocks.fairyLights()) {
 			BlockRenderLayerMap.putBlock(light, ChunkSectionLayer.CUTOUT);
 		}
+		EntityRenderers.register(DecorBlocks.FAIRY_LIGHT_ENTITY, FairyLightEntityRenderer::new);
+		EntityRenderers.register(DecorBlocks.FENCE_LEAD_KNOT, FenceLeadKnotRenderer::new);
 		BlockEntityRenderers.register(DecorBlocks.DISPLAY_STAND_ENTITY, DisplayStandBlockRenderer::new);
-		DisplayStandClientOpen.CONFIG = DecorClientHooks::openConfig;
+		ModelLoadingPlugin.register(new DisplayStandModelPlugin());
+		MenuScreens.register(DecorBlocks.DISPLAY_STAND_MENU, DisplayStandScreen::new);
+		DisplayStandClientOpen.ON_VISUAL_CHANGE = DecorClientHooks::markVisualDirty;
 	}
 
-	private static void openConfig(BlockPos pos) {
+	private static void markVisualDirty(BlockPos pos) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.level == null) {
+		if (client.levelRenderer == null) {
 			return;
 		}
-		if (client.level.getBlockEntity(pos) instanceof DisplayStandBlockEntity stand) {
-			client.setScreen(new DisplayStandConfigScreen(stand));
-		}
+		int x = pos.getX();
+		int y = pos.getY();
+		int z = pos.getZ();
+		client.levelRenderer.setBlocksDirty(x - 1, y - 1, z - 1, x + 1, y + 1, z + 1);
 	}
 }

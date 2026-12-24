@@ -3,6 +3,8 @@ package cc.fox.bcsfurnishings.decor;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
@@ -24,9 +26,30 @@ public class FairyLightBlock extends Block {
 	private static final VoxelShape WEST_WALL = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
 	private static final VoxelShape EAST_WALL = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
 
+	private final FairyLightColor color;
+
 	public FairyLightBlock(Properties properties) {
+		this(properties, FairyLightColor.RED);
+	}
+
+	public FairyLightBlock(Properties properties, FairyLightColor color) {
 		super(properties);
+		this.color = color;
 		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
+	}
+
+	public FairyLightColor color() {
+		return this.color;
+	}
+
+	@Override
+	public Item asItem() {
+		return this.color.item();
+	}
+
+	@Override
+	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+		return new ItemStack(this.asItem());
 	}
 
 	@Override

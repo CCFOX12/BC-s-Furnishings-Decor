@@ -1,4 +1,11 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "bcs_furnishings:dress_1_shoes",
+    "bcs_furnishings:dress_2_shoes",
+    "bcs_furnishings:dress_3_shoes",
+    "bcs_furnishings:pants_1_shoes",
+    "bcs_furnishings:pants_2_shoes",
+    "bcs_furnishings:pants_3_shoes"
+  ]
 }

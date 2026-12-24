@@ -8,12 +8,16 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -21,7 +25,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public final class DecorBlocks {
@@ -35,27 +38,40 @@ public final class DecorBlocks {
 	public static FairyLightBlock GREEN_FAIRY_LIGHT;
 	public static FairyLightBlock YELLOW_FAIRY_LIGHT;
 	public static FairyLightBlock WHITE_FAIRY_LIGHT;
-	public static BlockItem RED_FAIRY_LIGHT_ITEM;
-	public static BlockItem GREEN_FAIRY_LIGHT_ITEM;
-	public static BlockItem YELLOW_FAIRY_LIGHT_ITEM;
-	public static BlockItem WHITE_FAIRY_LIGHT_ITEM;
+	public static FairyLightItem RED_FAIRY_LIGHT_ITEM;
+	public static FairyLightItem GREEN_FAIRY_LIGHT_ITEM;
+	public static FairyLightItem YELLOW_FAIRY_LIGHT_ITEM;
+	public static FairyLightItem WHITE_FAIRY_LIGHT_ITEM;
+	public static EntityType<FairyLightEntity> FAIRY_LIGHT_ENTITY;
 
 	public static final Map<DisplayStandMaterial, DisplayStandBlock> DISPLAY_STANDS = new EnumMap<>(DisplayStandMaterial.class);
 	public static final Map<DisplayStandMaterial, BlockItem> DISPLAY_STAND_ITEMS = new EnumMap<>(DisplayStandMaterial.class);
 	public static BlockEntityType<DisplayStandBlockEntity> DISPLAY_STAND_ENTITY;
+	public static MenuType<DisplayStandMenu> DISPLAY_STAND_MENU;
+	public static EntityType<FenceLeadKnotEntity> FENCE_LEAD_KNOT;
 
 	private DecorBlocks() {
 	}
 
 	public static void register() {
-		RED_FAIRY_LIGHT = registerFairyLight("red_fairy_light", MapColor.COLOR_RED);
-		GREEN_FAIRY_LIGHT = registerFairyLight("green_fairy_light", MapColor.COLOR_GREEN);
-		YELLOW_FAIRY_LIGHT = registerFairyLight("yellow_fairy_light", MapColor.COLOR_YELLOW);
-		WHITE_FAIRY_LIGHT = registerFairyLight("white_fairy_light", MapColor.SNOW);
-		RED_FAIRY_LIGHT_ITEM = registerBlockItem("red_fairy_light", RED_FAIRY_LIGHT);
-		GREEN_FAIRY_LIGHT_ITEM = registerBlockItem("green_fairy_light", GREEN_FAIRY_LIGHT);
-		YELLOW_FAIRY_LIGHT_ITEM = registerBlockItem("yellow_fairy_light", YELLOW_FAIRY_LIGHT);
-		WHITE_FAIRY_LIGHT_ITEM = registerBlockItem("white_fairy_light", WHITE_FAIRY_LIGHT);
+		RED_FAIRY_LIGHT = registerFairyLight(FairyLightColor.RED);
+		GREEN_FAIRY_LIGHT = registerFairyLight(FairyLightColor.GREEN);
+		YELLOW_FAIRY_LIGHT = registerFairyLight(FairyLightColor.YELLOW);
+		WHITE_FAIRY_LIGHT = registerFairyLight(FairyLightColor.WHITE);
+		RED_FAIRY_LIGHT_ITEM = registerFairyLightItem(FairyLightColor.RED);
+		GREEN_FAIRY_LIGHT_ITEM = registerFairyLightItem(FairyLightColor.GREEN);
+		YELLOW_FAIRY_LIGHT_ITEM = registerFairyLightItem(FairyLightColor.YELLOW);
+		WHITE_FAIRY_LIGHT_ITEM = registerFairyLightItem(FairyLightColor.WHITE);
+
+		ResourceKey<EntityType<?>> fairyLightKey = ResourceKey.create(Registries.ENTITY_TYPE, BcsFurnishings.id("fairy_light"));
+		FAIRY_LIGHT_ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE, fairyLightKey, EntityType.Builder
+				.<FairyLightEntity>of(FairyLightEntity::new, MobCategory.MISC)
+				.sized(0.5F, 0.5F)
+				.clientTrackingRange(5)
+				.updateInterval(Integer.MAX_VALUE)
+				.noSummon()
+				.noLootTable()
+				.build(fairyLightKey));
 
 		DisplayStandBlock[] stands = new DisplayStandBlock[DisplayStandMaterial.values().length];
 		int index = 0;
@@ -69,6 +85,11 @@ public final class DecorBlocks {
 				BuiltInRegistries.BLOCK_ENTITY_TYPE,
 				BcsFurnishings.id("display_stand"),
 				FabricBlockEntityTypeBuilder.create(DisplayStandBlockEntity::new, stands).build()
+		);
+		DISPLAY_STAND_MENU = Registry.register(
+				BuiltInRegistries.MENU,
+				BcsFurnishings.id("display_stand"),
+				new ExtendedScreenHandlerType<>(DisplayStandMenu::new, BlockPos.STREAM_CODEC)
 		);
 
 		PayloadTypeRegistry.playC2S().register(DisplayStandConfigC2SPayload.TYPE, DisplayStandConfigC2SPayload.STREAM_CODEC);
@@ -84,6 +105,18 @@ public final class DecorBlocks {
 				entries.accept(item);
 			}
 		});
+
+		ResourceKey<EntityType<?>> entityKey = ResourceKey.create(Registries.ENTITY_TYPE, BcsFurnishings.id("fence_lead_knot"));
+		FENCE_LEAD_KNOT = Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey, EntityType.Builder
+				.<FenceLeadKnotEntity>of(FenceLeadKnotEntity::new, MobCategory.MISC)
+				.sized(0.375F, 0.5F)
+				.eyeHeight(0.0625F)
+				.clientTrackingRange(5)
+				.updateInterval(Integer.MAX_VALUE)
+				.noSummon()
+				.noLootTable()
+				.build(entityKey));
+		FenceLeadManager.register();
 	}
 
 	public static FairyLightBlock[] fairyLights() {
@@ -100,16 +133,16 @@ public final class DecorBlocks {
 			return;
 		}
 		if (level.getBlockEntity(pos) instanceof DisplayStandBlockEntity stand) {
-			stand.applyConfig(payload.spinSpeed(), payload.heightOffset(), payload.baseYawDeg());
+			stand.applyConfig(payload.spinSpeed(), payload.heightOffset(), payload.baseYawDeg(), payload.isolated());
 		}
 	}
 
-	private static FairyLightBlock registerFairyLight(String id, MapColor mapColor) {
-		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, BcsFurnishings.id(id));
+	private static FairyLightBlock registerFairyLight(FairyLightColor color) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, BcsFurnishings.id(color.id()));
 		return Registry.register(BuiltInRegistries.BLOCK, key, new FairyLightBlock(
 				BlockBehaviour.Properties.of()
 						.setId(key)
-						.mapColor(mapColor)
+						.mapColor(color.mapColor())
 						.sound(SoundType.RESIN)
 						.instabreak()
 						.lightLevel(state -> FAIRY_LIGHT_LEVEL)
@@ -117,7 +150,17 @@ public final class DecorBlocks {
 						.noOcclusion()
 						.pushReaction(PushReaction.DESTROY)
 						.isSuffocating((state, getter, pos) -> false)
-						.isViewBlocking((state, getter, pos) -> false)
+						.isViewBlocking((state, getter, pos) -> false),
+				color
+		));
+	}
+
+	private static FairyLightItem registerFairyLightItem(FairyLightColor color) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BcsFurnishings.id(color.id()));
+		return Registry.register(BuiltInRegistries.ITEM, key, new FairyLightItem(color, new Item.Properties()
+				.setId(key)
+				.useBlockDescriptionPrefix()
+				.stacksTo(64)
 		));
 	}
 

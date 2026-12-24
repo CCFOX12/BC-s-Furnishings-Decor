@@ -3,59 +3,40 @@ package cc.fox.bcsfurnishings.fashion;
 import java.util.List;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public final class FashionCatalog {
 	public static final List<FashionEntry> ENTRIES = List.of(
-			entry("sweater_red_top", FashionKind.TEXTURE, EquipmentSlot.CHEST, false),
-			entry("clown_costume_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("halloween_costume_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("skull_costume_1_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("qianhui_shuishou_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("yanmai_zhenzhi_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("suse_qipao_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("xueyu_zangpao_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("rishi_wunv_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("danzi_xiaoyuan_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("feise_wanghou_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("tangzhi_hanfu_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("didiao_heixizhuang_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("fense_maid_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_wujing_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_maoxian_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_yihu_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_yuanyi_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_gongcheng_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_xiaofang_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_shenfu_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_xingzheng_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_jingwei_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("moyu_zhen_zhongqiu_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("banana_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("dream_zhushen_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("notch_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("buxiu_bianfu_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("juzhe_tou_steve_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("qiguai_yinghua_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("nailong_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("yaoyan_taiyang_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("jirou_kucha_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("creeper_niang_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("undertale_sans_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("hades_zagreus_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("stardew_abigail_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("slay_the_spire_ironclad_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("disco_elysium_harry_du_bois_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("dead_cells_white_king_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("terraria_empress_of_light_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("hollow_knight_the_knight_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("sultans_game_sultans_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true),
-			entry("dont_starve_wilson_set", FashionKind.TEXTURE, EquipmentSlot.CHEST, true)
+			head("christmas_hat_head", "head/christmas_hat"),
+			head("pinecone_head", "head/pinecone"),
+			head("red_berry_head", "head/red_berry"),
+			head("bell_head", "head/bell"),
+			head("snowflake_head", "head/snowflake"),
+			head("antlers_head", "head/antlers"),
+			top("dress_1_top", "wide/dress_1", "slim/dress_1", 6),
+			bottom("dress_1_bottom", "wide/dress_1", "slim/dress_1", 6),
+			shoes("dress_1_shoes", "wide/dress_1", "slim/dress_1", 6),
+			top("dress_2_top", "wide/dress_2", "slim/dress_2", 7),
+			bottom("dress_2_bottom", "wide/dress_2", "slim/dress_2", 7),
+			shoes("dress_2_shoes", "wide/dress_2", "slim/dress_2", 7),
+			top("dress_3_top", "wide/dress_3", "slim/dress_3", 4),
+			bottom("dress_3_bottom", "wide/dress_3", "slim/dress_3", 4),
+			shoes("dress_3_shoes", "wide/dress_3", "slim/dress_3", 4),
+			top("pants_1_top", "wide/pants_1", "slim/pants_1", 6),
+			bottom("pants_1_bottom", "wide/pants_1", "slim/pants_1", 6),
+			shoes("pants_1_shoes", "wide/pants_1", "slim/pants_1", 6),
+			top("pants_2_top", "wide/pants_2", "slim/pants_2", 6),
+			bottom("pants_2_bottom", "wide/pants_2", "slim/pants_2", 6),
+			shoes("pants_2_shoes", "wide/pants_2", "slim/pants_2", 6),
+			top("pants_3_top", "wide/pants_3", "slim/pants_3", 3),
+			bottom("pants_3_bottom", "wide/pants_3", "slim/pants_3", 3),
+			shoes("pants_3_shoes", "wide/pants_3", "slim/pants_3", 3)
 	);
 
 	private FashionCatalog() {
 	}
 
-	public static FashionEntry of(ItemStack stack) {
+	public static @Nullable FashionEntry of(ItemStack stack) {
 		if (stack.getItem() instanceof FashionItem item) {
 			return item.entry();
 		}
@@ -67,7 +48,42 @@ public final class FashionCatalog {
 		return entry != null && entry.fullSet();
 	}
 
-	private static FashionEntry entry(String id, FashionKind kind, EquipmentSlot slot, boolean fullSet) {
-		return new FashionEntry(id, kind, slot, fullSet);
+	public static FashionEntry texture(
+			String id,
+			EquipmentSlot slot,
+			boolean fullSet,
+			String wideTexture,
+			@Nullable String slimTexture,
+			FashionRegion region,
+			int bootRows
+	) {
+		return new FashionEntry(id, FashionKind.TEXTURE, slot, fullSet, wideTexture, slimTexture, region, bootRows);
+	}
+
+	public static FashionEntry texture(
+			String id,
+			EquipmentSlot slot,
+			boolean fullSet,
+			String wideTexture,
+			FashionRegion region,
+			int bootRows
+	) {
+		return texture(id, slot, fullSet, wideTexture, null, region, bootRows);
+	}
+
+	private static FashionEntry head(String id, String texture) {
+		return texture(id, EquipmentSlot.HEAD, false, texture, null, FashionRegion.HEAD, FashionRegion.DEFAULT_BOOT_ROWS);
+	}
+
+	private static FashionEntry top(String id, String wide, String slim, int bootRows) {
+		return texture(id, EquipmentSlot.CHEST, false, wide, slim, FashionRegion.CHEST, bootRows);
+	}
+
+	private static FashionEntry bottom(String id, String wide, String slim, int bootRows) {
+		return texture(id, EquipmentSlot.LEGS, false, wide, slim, FashionRegion.LEGS, bootRows);
+	}
+
+	private static FashionEntry shoes(String id, String wide, String slim, int bootRows) {
+		return texture(id, EquipmentSlot.FEET, false, wide, slim, FashionRegion.FEET, bootRows);
 	}
 }

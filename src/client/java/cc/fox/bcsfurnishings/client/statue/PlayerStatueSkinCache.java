@@ -1,7 +1,11 @@
 package cc.fox.bcsfurnishings.client.statue;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
+import cc.fox.bcsfurnishings.client.fashion.FashionSkinComposer;
 import cc.fox.bcsfurnishings.client.profile.ClientSkinCache;
+import cc.fox.bcsfurnishings.fashion.FashionCatalog;
+import cc.fox.bcsfurnishings.fashion.FashionEntry;
+import cc.fox.bcsfurnishings.fashion.FashionKind;
 import cc.fox.bcsfurnishings.profile.PlayerProfiles;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlock;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlockEntity;
@@ -21,7 +25,9 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -32,6 +38,9 @@ public final class PlayerStatueSkinCache {
 			BcsFurnishings.MOD_ID, "textures/block/player_statue.png");
 	private static final Identifier STEVE = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/player/wide/steve.png");
 	private static final Identifier ALEX = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/player/slim/alex.png");
+	private static final EquipmentSlot[] FASHION_SLOTS = {
+			EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
+	};
 	private static final int MAX_ENTRIES = 256;
 	private static long nextTextureId;
 	private static final List<CacheEntry> PENDING_CLOSE = new ArrayList<>();
@@ -55,7 +64,21 @@ public final class PlayerStatueSkinCache {
 
 	public static Identifier textureFor(PlayerStatueBlockEntity blockEntity) {
 		boolean slim = blockEntity.getBlockState().getBlock() instanceof PlayerStatueBlock statue && statue.isSlim();
-		return textureFor(blockEntity.getProfile(), blockEntity.getDyes(), slim);
+		Identifier baseTexture = textureFor(blockEntity.getProfile(), blockEntity.getDyes(), slim);
+		ItemStack[] pieces = fashionPieces(blockEntity);
+		if (pieces.length == 0) {
+			return baseTexture;
+		}
+		String key = fashionKey(slim, baseTexture, pieces);
+		CacheEntry cached = CACHE.get(key);
+		if (cached != null) {
+			return cached.id();
+		}
+		NativeImage baked = FashionSkinComposer.bake(baseTexture, pieces, slim);
+		if (baked == null) {
+			return baseTexture;
+		}
+		return register(key, baked);
 	}
 
 	public static Identifier textureFor(ItemStack stack) {
@@ -90,13 +113,39 @@ public final class PlayerStatueSkinCache {
 	}
 
 	public static void invalidateTexture(Identifier textureId) {
-		String prefix = "cached:" + textureId + "|";
+		String dyedPrefix = "cached:" + textureId + "|";
+		String fashionWide = "fashion|WIDE|" + textureId + "|";
+		String fashionSlim = "fashion|SLIM|" + textureId + "|";
+		List<Identifier> derived = new ArrayList<>();
 		Iterator<Map.Entry<String, CacheEntry>> iterator = CACHE.entrySet().iterator();
 		while (iterator.hasNext()) {
 			Map.Entry<String, CacheEntry> entry = iterator.next();
-			if (entry.getKey().startsWith(prefix)) {
+			String key = entry.getKey();
+			if (key.startsWith(dyedPrefix)) {
+				derived.add(entry.getValue().id());
 				PENDING_CLOSE.add(entry.getValue());
 				iterator.remove();
+			} else if (key.startsWith(fashionWide) || key.startsWith(fashionSlim)) {
+				PENDING_CLOSE.add(entry.getValue());
+				iterator.remove();
+			}
+		}
+		if (derived.isEmpty()) {
+			return;
+		}
+		iterator = CACHE.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Map.Entry<String, CacheEntry> entry = iterator.next();
+			String key = entry.getKey();
+			if (!key.startsWith("fashion|")) {
+				continue;
+			}
+			for (Identifier gpu : derived) {
+				if (key.startsWith("fashion|WIDE|" + gpu + "|") || key.startsWith("fashion|SLIM|" + gpu + "|")) {
+					PENDING_CLOSE.add(entry.getValue());
+					iterator.remove();
+					break;
+				}
 			}
 		}
 	}
@@ -117,6 +166,36 @@ public final class PlayerStatueSkinCache {
 		}
 		CACHE.clear();
 		tick();
+	}
+
+	private static ItemStack[] fashionPieces(PlayerStatueBlockEntity blockEntity) {
+		ItemStack[] ordered = new ItemStack[FASHION_SLOTS.length];
+		int count = 0;
+		for (int i = 0; i < FASHION_SLOTS.length; i++) {
+			ItemStack stack = blockEntity.getEquipment(FASHION_SLOTS[i]);
+			FashionEntry entry = FashionCatalog.of(stack);
+			if (entry != null && entry.kind() == FashionKind.TEXTURE) {
+				ordered[i] = stack;
+				count++;
+			} else {
+				ordered[i] = ItemStack.EMPTY;
+			}
+		}
+		return count == 0 ? new ItemStack[0] : ordered;
+	}
+
+	private static String fashionKey(boolean slim, Identifier baseTexture, ItemStack[] pieces) {
+		StringBuilder builder = new StringBuilder("fashion|");
+		builder.append(slim ? "SLIM" : "WIDE").append('|').append(baseTexture);
+		for (ItemStack piece : pieces) {
+			builder.append('|');
+			if (piece == null || piece.isEmpty()) {
+				builder.append("empty");
+			} else {
+				builder.append(BuiltInRegistries.ITEM.getKey(piece.getItem()));
+			}
+		}
+		return builder.toString();
 	}
 
 	private static Identifier vanillaOrDyed(Identifier vanilla, StatueDyes dyes) {

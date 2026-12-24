@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    },
+    "facing=north,lit=true": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    },
+    "facing=south,lit=false": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    },
+    "facing=south,lit=true": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    },
+    "facing=west,lit=false": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    },
+    "facing=west,lit=true": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    },
+    "facing=east,lit=false": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    },
+    "facing=east,lit=true": {
+      "model": "bcs_furnishings:block/pool_dolphin"
+    }
+  }
+}

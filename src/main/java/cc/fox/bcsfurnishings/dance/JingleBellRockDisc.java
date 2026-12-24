@@ -2,6 +2,9 @@ package cc.fox.bcsfurnishings.dance;
 
 import cc.fox.bcsfurnishings.BcsFurnishings;
 import cc.fox.bcsfurnishings.head.BallHeads;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,8 +29,13 @@ public final class JingleBellRockDisc {
 	public static Item WE_WISH_YOU_A_MERRY_CHRISTMAS;
 	public static Item LAST_CHRISTMAS;
 	public static Item STARS_AND_STRIPES_FOREVER;
+	private static final List<Item> ITEMS = new ArrayList<>();
 
 	private JingleBellRockDisc() {
+	}
+
+	public static List<Item> items() {
+		return Collections.unmodifiableList(ITEMS);
 	}
 
 	public static void register() {
@@ -57,6 +65,7 @@ public final class JingleBellRockDisc {
 				.rarity(Rarity.RARE)
 				.jukeboxPlayable(songKey)));
 		ItemGroupEvents.modifyEntriesEvent(BallHeads.TAB_KEY).register(entries -> entries.accept(item));
+		ITEMS.add(item);
 		return item;
 	}
 }

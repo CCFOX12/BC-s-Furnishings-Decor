@@ -89,6 +89,7 @@ dependencies {
 	modRuntimeOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modRuntimeOnly "maven.modrinth:sodium:${project.sodium_version}"
 	modRuntimeOnly "maven.modrinth:iris:${project.iris_version}"
+	modRuntimeOnly "maven.modrinth:continuity:${project.continuity_version}"
 	def imblocker = file('libs/IMBlocker-6.2.2-fabric+1.21.9-1.21.11.jar')
 	if (imblocker.exists()) {
 		modRuntimeOnly files(imblocker)

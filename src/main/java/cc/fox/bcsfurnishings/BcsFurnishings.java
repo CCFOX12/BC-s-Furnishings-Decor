@@ -11,6 +11,7 @@ import cc.fox.bcsfurnishings.gacha.GachaBlocks;
 import cc.fox.bcsfurnishings.headgenerator.HeadGeneratorBlocks;
 import cc.fox.bcsfurnishings.recipe.DollIngredients;
 import cc.fox.bcsfurnishings.craft.CraftEnchantments;
+import cc.fox.bcsfurnishings.plant.PlantFreeze;
 import cc.fox.bcsfurnishings.decor.DecorBlocks;
 import cc.fox.bcsfurnishings.notice.NoticeBlocks;
 import cc.fox.bcsfurnishings.profile.PlayerProfiles;
@@ -40,10 +41,11 @@ public class BcsFurnishings implements ModInitializer {
 		NoticeBlocks.register();
 		DecorBlocks.register();
 		CraftEnchantments.register();
+		PlantFreeze.register();
 		ArmorTrimItems.register();
 		PlayerProfiles.register();
-		LOGGER.info("BC's Furnishings & Decor loaded {} dolls, {} ball heads, {} fashion items (player-facing {})",
-				DollBlocks.items().size(), BallHeads.items().size(), FashionItems.items().size(),
+		LOGGER.info("BC's Furnishings & Decor loaded {} dolls, {} phase-2 dolls, {} ball heads, {} fashion items (player-facing {})",
+				DollBlocks.items().size(), DollBlocks.phase2Items().size(), BallHeads.items().size(), FashionItems.items().size(),
 				FashionShipping.VISIBLE ? "on" : "hidden");
 	}
 

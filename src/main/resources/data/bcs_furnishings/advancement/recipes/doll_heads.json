@@ -5,49 +5,153 @@
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
-          { "items": "#bcs_furnishings:sit_dolls" }
+          {
+            "items": "#bcs_furnishings:sit_dolls"
+          }
+        ]
+      }
+    },
+    "has_any_doll": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#bcs_furnishings:dolls"
+          }
+        ]
+      }
+    },
+    "has_ball_head": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#bcs_furnishings:ball_heads"
+          }
         ]
       }
     }
   },
   "requirements": [
-    ["has_sit_doll"]
+    [
+      "has_sit_doll",
+      "has_any_doll",
+      "has_ball_head"
+    ]
   ],
   "rewards": {
     "recipes": [
-      "bcs_furnishings:aabo_duck_sit_to_head",
+      "bcs_furnishings:aabo_duck_ball_to_head",
+      "bcs_furnishings:aabo_duck_ha_to_head",
       "bcs_furnishings:aabo_duck_sit_2_to_head",
       "bcs_furnishings:aabo_duck_sit_nl_to_head",
+      "bcs_furnishings:aabo_duck_sit_to_head",
+      "bcs_furnishings:aabo_duck_sp_to_head",
+      "bcs_furnishings:adl_huoni_queen_ball_to_head",
       "bcs_furnishings:adl_huoni_queen_sit_to_head",
+      "bcs_furnishings:alittle_bird_ball_to_head",
       "bcs_furnishings:alittle_bird_sit_to_head",
+      "bcs_furnishings:banana23333_ball_to_head",
       "bcs_furnishings:banana23333_sit_to_head",
+      "bcs_furnishings:bcs23_ball_to_head",
       "bcs_furnishings:bcs23_sit_to_head",
+      "bcs_furnishings:bit_rush_7_ball_to_head",
+      "bcs_furnishings:bit_rush_7_grace060824_banana23333_chenmoamoa_elevenyears11_xd_to_head_banana23333",
+      "bcs_furnishings:bit_rush_7_grace060824_banana23333_chenmoamoa_elevenyears11_xd_to_head_bit_rush_7",
+      "bcs_furnishings:bit_rush_7_grace060824_banana23333_chenmoamoa_elevenyears11_xd_to_head_chenmoamoa",
+      "bcs_furnishings:bit_rush_7_grace060824_banana23333_chenmoamoa_elevenyears11_xd_to_head_elevenyears11",
+      "bcs_furnishings:bit_rush_7_grace060824_banana23333_chenmoamoa_elevenyears11_xd_to_head_grace060824",
       "bcs_furnishings:bit_rush_7_sit_to_head",
+      "bcs_furnishings:bit_rush_7_xd_to_head",
+      "bcs_furnishings:caffnic_ball_to_head",
       "bcs_furnishings:caffnic_sit_to_head",
+      "bcs_furnishings:chelsie_seven7_ball_to_head",
       "bcs_furnishings:chelsie_seven7_sit_to_head",
+      "bcs_furnishings:chenlin06_ball_to_head",
+      "bcs_furnishings:chenlin06_chenmoamoa_maid_1_to_head_chenlin06",
+      "bcs_furnishings:chenlin06_chenmoamoa_maid_1_to_head_chenmoamoa",
       "bcs_furnishings:chenlin06_maid_sit_to_head",
       "bcs_furnishings:chenlin06_sit_to_head",
+      "bcs_furnishings:chenlin06_stayball_to_head",
+      "bcs_furnishings:chenlin06_xd_to_head",
+      "bcs_furnishings:chenmoamoa_ball_to_head",
       "bcs_furnishings:chenmoamoa_cowboy_sit_to_head",
+      "bcs_furnishings:chenmoamoa_cs_xd_to_head",
       "bcs_furnishings:chenmoamoa_maid_sit_to_head",
       "bcs_furnishings:chenmoamoa_nl_sit_to_head",
       "bcs_furnishings:chenmoamoa_sit_to_head",
+      "bcs_furnishings:chenmoamoa_xd_to_head",
+      "bcs_furnishings:chohiv_ball_to_head",
+      "bcs_furnishings:chohiv_sit_to_head",
+      "bcs_furnishings:chongqin2108_ball_to_head",
+      "bcs_furnishings:chongqin2108_sit_to_head",
+      "bcs_furnishings:elevenyears11_ball_to_head",
       "bcs_furnishings:elevenyears11_sit_to_head",
+      "bcs_furnishings:grace060824_ball_to_head",
       "bcs_furnishings:grace060824_sit_to_head",
+      "bcs_furnishings:grace060824_stayball_to_head",
+      "bcs_furnishings:haohanlinbin_ball_to_head",
+      "bcs_furnishings:hvayie_ball_to_head",
+      "bcs_furnishings:hvayie_sit_to_head",
+      "bcs_furnishings:jiangdi014_ball_to_head",
+      "bcs_furnishings:jing_lan10086_ball_to_head",
       "bcs_furnishings:jing_lan10086_sit_to_head",
+      "bcs_furnishings:jing_lan10086_xd_to_head",
+      "bcs_furnishings:jingzhubamjiu_ball_to_head",
       "bcs_furnishings:jingzhubamjiu_sit_to_head",
       "bcs_furnishings:kagurachann_sit_to_head",
+      "bcs_furnishings:kuluservski_ball_to_head",
       "bcs_furnishings:kuluservski_sit_to_head",
+      "bcs_furnishings:kuluservski_youoii_yu_mur_mumu_grace060824_xd_to_head_grace060824",
+      "bcs_furnishings:kuluservski_youoii_yu_mur_mumu_grace060824_xd_to_head_kuluservski",
+      "bcs_furnishings:kuluservski_youoii_yu_mur_mumu_grace060824_xd_to_head_mur_mumu",
+      "bcs_furnishings:kuluservski_youoii_yu_mur_mumu_grace060824_xd_to_head_youoii_yu",
+      "bcs_furnishings:mewlamb_ball_to_head",
       "bcs_furnishings:mewlamb_sit_to_head",
       "bcs_furnishings:mumu___123_sit_to_head",
+      "bcs_furnishings:mumuxi123_ball_to_head",
+      "bcs_furnishings:mumuxi123_sit_to_head",
+      "bcs_furnishings:mur_mumu_ball_to_head",
       "bcs_furnishings:mur_mumu_sit_to_head",
+      "bcs_furnishings:mur_mumu_stayball_to_head",
+      "bcs_furnishings:ppp_ball_to_head",
       "bcs_furnishings:ppp_sit_to_head",
+      "bcs_furnishings:sjs15612075998_ball_to_head",
       "bcs_furnishings:sjs15612075998_sit_to_head",
+      "bcs_furnishings:sleeping_cloud_1_ball_to_head",
       "bcs_furnishings:sleeping_cloud_1_nl_sit_to_head",
+      "bcs_furnishings:sleeping_cloud_1_xd_to_head",
+      "bcs_furnishings:tianhongshu_ball_to_head",
+      "bcs_furnishings:tianhongshu_sit_to_head",
+      "bcs_furnishings:topiseanotfound_aabo_duck_wsogee_m_mewlamb_xd_to_head_aabo_duck",
+      "bcs_furnishings:topiseanotfound_aabo_duck_wsogee_m_mewlamb_xd_to_head_mewlamb",
+      "bcs_furnishings:topiseanotfound_aabo_duck_wsogee_m_mewlamb_xd_to_head_topiseanotfound",
+      "bcs_furnishings:topiseanotfound_aabo_duck_wsogee_m_mewlamb_xd_to_head_wsogee_m",
+      "bcs_furnishings:topiseanotfound_ball_to_head",
+      "bcs_furnishings:topiseanotfound_mewlamb_xlt__coin_xd_to_head_mewlamb",
+      "bcs_furnishings:topiseanotfound_mewlamb_xlt__coin_xd_to_head_topiseanotfound",
+      "bcs_furnishings:topiseanotfound_mewlamb_xlt__coin_xd_to_head_xlt__coin",
       "bcs_furnishings:topiseanotfound_sit_to_head",
+      "bcs_furnishings:topiseanotfound_sp_to_head",
+      "bcs_furnishings:wsogee_m_ball_to_head",
+      "bcs_furnishings:wsogee_m_duck_sp_to_head_aabo_duck",
+      "bcs_furnishings:wsogee_m_duck_sp_to_head_wsogee_m",
       "bcs_furnishings:wsogee_m_sit_to_head",
+      "bcs_furnishings:xlt__coin_ball_to_head",
       "bcs_furnishings:xlt__coin_dinosaur_sit_to_head",
+      "bcs_furnishings:xlt__coin_dinosaur_sp_to_head",
+      "bcs_furnishings:xlt__coin_mumuxi123_xd_2_to_head_mumuxi123",
+      "bcs_furnishings:xlt__coin_mumuxi123_xd_2_to_head_xlt__coin",
+      "bcs_furnishings:xlt__coin_mumuxi123_xd_to_head_mumuxi123",
+      "bcs_furnishings:xlt__coin_mumuxi123_xd_to_head_xlt__coin",
+      "bcs_furnishings:xlt__coin_ppp_xd_to_head_ppp",
+      "bcs_furnishings:xlt__coin_ppp_xd_to_head_xlt__coin",
       "bcs_furnishings:xlt__coin_sit_to_head",
+      "bcs_furnishings:xlt__coin_sp_to_head",
+      "bcs_furnishings:xlt__coin_stayball_to_head",
+      "bcs_furnishings:youhane23_ball_to_head",
       "bcs_furnishings:youhane23_sit_to_head",
+      "bcs_furnishings:youoii_yu_ball_to_head",
       "bcs_furnishings:youoii_yu_sit_to_head",
       "bcs_furnishings:zebb520_sit_to_head"
     ]
