@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:choice_gift",
+  "result": {
+    "id": "bcs_furnishings:mob_wolf_black_baby_tamed",
+    "count": 1
+  }
+}

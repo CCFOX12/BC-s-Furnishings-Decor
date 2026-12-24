@@ -44,7 +44,7 @@ public final class PlayerStatueEquipmentRules {
 			return null;
 		}
 		FashionEntry fashion = FashionCatalog.of(stack);
-		if (fashion != null && fashion.kind() == FashionKind.TEXTURE) {
+		if (fashion != null && (fashion.kind() == FashionKind.TEXTURE || fashion.kind() == FashionKind.MODEL)) {
 			return switch (fashion.slot()) {
 				case HEAD, CHEST, LEGS, FEET -> fashion.slot();
 				default -> null;

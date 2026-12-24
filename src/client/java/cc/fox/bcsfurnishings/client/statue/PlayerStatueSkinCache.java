@@ -15,6 +15,7 @@ import cc.fox.bcsfurnishings.statue.StatueDyes;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +28,7 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +44,7 @@ public final class PlayerStatueSkinCache {
 			EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
 	};
 	private static final int MAX_ENTRIES = 256;
+	private static final Map<Identifier, Long> FAILED_UNTIL = new HashMap<>();
 	private static long nextTextureId;
 	private static final List<CacheEntry> PENDING_CLOSE = new ArrayList<>();
 	private static final Map<String, CacheEntry> CACHE = new LinkedHashMap<>(64, 0.75F, true) {
@@ -74,8 +77,12 @@ public final class PlayerStatueSkinCache {
 		if (cached != null) {
 			return cached.id();
 		}
+		if (isFailedCooldown(baseTexture)) {
+			return baseTexture;
+		}
 		NativeImage baked = FashionSkinComposer.bake(baseTexture, pieces, slim);
 		if (baked == null) {
+			markFailed(baseTexture);
 			return baseTexture;
 		}
 		return register(key, baked);
@@ -113,6 +120,7 @@ public final class PlayerStatueSkinCache {
 	}
 
 	public static void invalidateTexture(Identifier textureId) {
+		FAILED_UNTIL.remove(textureId);
 		String dyedPrefix = "cached:" + textureId + "|";
 		String fashionWide = "fashion|WIDE|" + textureId + "|";
 		String fashionSlim = "fashion|SLIM|" + textureId + "|";
@@ -165,6 +173,7 @@ public final class PlayerStatueSkinCache {
 			entry.close();
 		}
 		CACHE.clear();
+		FAILED_UNTIL.clear();
 		tick();
 	}
 
@@ -210,8 +219,12 @@ public final class PlayerStatueSkinCache {
 		if (cached != null) {
 			return cached.id();
 		}
+		if (isFailedCooldown(vanilla)) {
+			return fallback;
+		}
 		NativeImage baked = PlayerStatueSkinComposer.bake(vanilla, dyes);
 		if (baked == null) {
+			markFailed(vanilla);
 			return fallback;
 		}
 		return register(key, baked);
@@ -222,11 +235,32 @@ public final class PlayerStatueSkinCache {
 		if (cached != null) {
 			return cached.id();
 		}
+		Identifier skinId = body.texturePath();
+		if (isFailedCooldown(skinId)) {
+			return fallback;
+		}
 		NativeImage baked = PlayerStatueSkinComposer.bake(body, dyes);
 		if (baked == null) {
+			markFailed(skinId);
 			return fallback;
 		}
 		return register(key, baked);
+	}
+
+	private static boolean isFailedCooldown(Identifier textureId) {
+		Long until = FAILED_UNTIL.get(textureId);
+		if (until == null) {
+			return false;
+		}
+		if (Util.getMillis() < until) {
+			return true;
+		}
+		FAILED_UNTIL.remove(textureId);
+		return false;
+	}
+
+	private static void markFailed(Identifier textureId) {
+		FAILED_UNTIL.put(textureId, Util.getMillis() + 10_000L);
 	}
 
 	private static Identifier register(String key, NativeImage baked) {

@@ -3,11 +3,14 @@ package cc.fox.bcsfurnishings.fashion;
 /**
  * 64×64 player-skin UV masks. {@link #LEGS} and {@link #FEET} partition every
  * inner/outer leg pixel with no overlap so a bottom + shoes pair can restore
- * the source PNG losslessly.
+ * the source PNG losslessly. {@link #LONG_TOP} is chest plus the same upper-leg
+ * partition as {@link #LEGS}; overlay order FEET→LEGS→CHEST puts its hem on
+ * top of mixed pants, and punch-out skips {@link #FEET} pixels.
  */
 public enum FashionRegion {
 	HEAD,
 	CHEST,
+	LONG_TOP,
 	LEGS,
 	FEET,
 	FULL_BODY,
@@ -55,6 +58,7 @@ public enum FashionRegion {
 		return switch (this) {
 			case HEAD -> inHead(x, y);
 			case CHEST -> inChest(x, y);
+			case LONG_TOP -> inChest(x, y) || inLegPartition(x, y, false, rows);
 			case LEGS -> inLegPartition(x, y, false, rows);
 			case FEET -> inLegPartition(x, y, true, rows);
 			case FULL_BODY -> inChest(x, y) || inLegPartition(x, y, false, rows) || inLegPartition(x, y, true, rows);
@@ -67,7 +71,7 @@ public enum FashionRegion {
 			case HEAD -> HEAD_PAIRS;
 			case CHEST -> CHEST_PAIRS;
 			case LEGS, FEET -> LEG_PAIRS;
-			case FULL_BODY -> FULL_BODY_PAIRS;
+			case LONG_TOP, FULL_BODY -> FULL_BODY_PAIRS;
 			case ALL -> ALL_PAIRS;
 		};
 	}

@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(JukeboxBlockEntity.class)
 public abstract class JukeboxBlockEntityPlaylistMixin {
-	private static final int IDLE_POLL_TICKS = 10;
+	private static final int IDLE_POLL_TICKS = 40;
 
 	@Shadow
 	public abstract ItemStack getTheItem();
@@ -40,7 +40,7 @@ public abstract class JukeboxBlockEntityPlaylistMixin {
 	private boolean bcsfurnishings$wasPlaying;
 
 	@Unique
-	private int bcsfurnishings$idlePollCooldown;
+	private int bcsfurnishings$idlePollCooldown = -1;
 
 	@Inject(method = "saveAdditional", at = @At("TAIL"))
 	private void bcsfurnishings$savePlaylist(ValueOutput output, CallbackInfo ci) {
@@ -77,6 +77,9 @@ public abstract class JukeboxBlockEntityPlaylistMixin {
 		boolean playing = player.isPlaying();
 		ItemStack current = this.getTheItem();
 		if (current.isEmpty() && !playing) {
+			if (this.bcsfurnishings$idlePollCooldown < 0) {
+				this.bcsfurnishings$idlePollCooldown = Math.floorMod(this.bcsfurnishings$pos().hashCode(), IDLE_POLL_TICKS);
+			}
 			if (this.bcsfurnishings$idlePollCooldown > 0) {
 				this.bcsfurnishings$idlePollCooldown--;
 			} else {

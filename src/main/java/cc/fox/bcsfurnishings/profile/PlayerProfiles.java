@@ -6,6 +6,7 @@ import cc.fox.bcsfurnishings.statue.PlayerStatueBlockEntity;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -21,7 +22,9 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.players.UserWhiteListEntry;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -50,7 +53,7 @@ public final class PlayerProfiles {
 		PayloadTypeRegistry.playS2C().register(CachedSkinPayload.TYPE, CachedSkinPayload.STREAM_CODEC);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			PlayerSkinStore.bind(server);
-			PlayerSkinStore.startPreload(server, BallHeads.playerNames());
+			PlayerSkinStore.startPreload(server, snapshotWhitelist(server), BallHeads.playerNames());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> PlayerSkinStore.unbind());
 		ServerTickEvents.END_SERVER_TICK.register(PlayerSkinStore::tickSendQueues);
@@ -64,6 +67,17 @@ public final class PlayerProfiles {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
 				PlayerSkinStore.clearSendQueue(handler.getPlayer().getUUID()));
+	}
+
+	private static List<NameAndId> snapshotWhitelist(MinecraftServer server) {
+		List<NameAndId> snapshot = new ArrayList<>();
+		for (UserWhiteListEntry entry : server.getPlayerList().getWhiteList().getEntries()) {
+			NameAndId named = entry.getUser();
+			if (named != null) {
+				snapshot.add(named);
+			}
+		}
+		return List.copyOf(snapshot);
 	}
 
 	/**

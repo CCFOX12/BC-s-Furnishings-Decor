@@ -27,8 +27,8 @@ public abstract class LevelCraftFreezeMixin {
 			Operation<Boolean> original
 	) {
 		Level self = (Level) (Object) this;
-		boolean craft = CraftFreeze.mightBeFrozen(self);
-		boolean plant = PlantFreeze.mightBeFrozen(self);
+		boolean craft = CraftFreeze.isChunkPossiblyFrozen(self, pos);
+		boolean plant = PlantFreeze.isChunkPossiblyFrozen(self, pos);
 		if (!craft && !plant) {
 			return original.call(pos, state, flags, recursionLeft);
 		}

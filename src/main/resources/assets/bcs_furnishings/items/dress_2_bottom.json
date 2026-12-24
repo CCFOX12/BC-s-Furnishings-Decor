@@ -1,9 +1,0 @@
-{
-  "model": {
-    "type": "minecraft:special",
-    "base": "bcs_furnishings:item/fashion_item",
-    "model": {
-      "type": "bcs_furnishings:fashion_item"
-    }
-  }
-}

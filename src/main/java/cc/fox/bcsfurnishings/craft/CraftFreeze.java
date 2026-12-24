@@ -1,12 +1,13 @@
 package cc.fox.bcsfurnishings.craft;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -30,7 +31,7 @@ public final class CraftFreeze {
 			BlockStateProperties.STAIRS_SHAPE,
 			BlockStateProperties.IN_WALL
 	);
-	private static final Map<Level, Boolean> USED = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Map<Level, LongOpenHashSet> FROZEN_CHUNKS = new ConcurrentHashMap<>();
 
 	private CraftFreeze() {
 	}
@@ -40,26 +41,38 @@ public final class CraftFreeze {
 		ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
 			LongOpenHashSet frozen = chunk.getAttached(CraftComponents.FREEZE);
 			if (frozen != null && !frozen.isEmpty()) {
-				markUsed(world);
+				rememberFrozenChunk(world, chunk.getPos().toLong());
 			}
 		});
+		ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) ->
+				forgetFrozenChunk(world, chunk.getPos().toLong()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FROZEN_CHUNKS.clear());
 	}
 
 	public static boolean mightBeFrozen(Level level) {
-		return Boolean.TRUE.equals(USED.get(level));
+		return FROZEN_CHUNKS.containsKey(level);
+	}
+
+	public static boolean isChunkPossiblyFrozen(Level level, BlockPos pos) {
+		if (level.isClientSide()) {
+			return true;
+		}
+		LongOpenHashSet set = FROZEN_CHUNKS.get(level);
+		return set != null && set.contains(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
 	}
 
 	public static boolean isFrozen(LevelReader level, BlockPos pos) {
 		if (!(level instanceof Level world)) {
 			return false;
 		}
-		if (!world.isClientSide() && !mightBeFrozen(world)) {
+		if (!world.isClientSide() && !isChunkPossiblyFrozen(world, pos)) {
 			return false;
 		}
-		if (!world.isLoaded(pos)) {
+		ChunkAccess chunk = world.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (chunk == null) {
 			return false;
 		}
-		LongOpenHashSet frozen = world.getChunk(pos).getAttached(CraftComponents.FREEZE);
+		LongOpenHashSet frozen = chunk.getAttached(CraftComponents.FREEZE);
 		return frozen != null && frozen.contains(pos.asLong());
 	}
 
@@ -75,17 +88,17 @@ public final class CraftFreeze {
 		LongOpenHashSet next = current == null ? new LongOpenHashSet() : new LongOpenHashSet(current);
 		next.add(pos.asLong());
 		chunk.setAttached(CraftComponents.FREEZE, next);
-		markUsed(level);
+		rememberFrozenChunk(level, chunk.getPos().toLong());
 	}
 
 	public static void unfreeze(Level level, BlockPos pos) {
-		if (!level.isClientSide() && !mightBeFrozen(level)) {
+		if (!level.isClientSide() && !isChunkPossiblyFrozen(level, pos)) {
 			return;
 		}
-		if (!level.isLoaded(pos)) {
+		ChunkAccess chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (chunk == null) {
 			return;
 		}
-		ChunkAccess chunk = level.getChunk(pos);
 		LongOpenHashSet current = chunk.getAttached(CraftComponents.FREEZE);
 		if (current == null || current.isEmpty()) {
 			return;
@@ -96,6 +109,7 @@ public final class CraftFreeze {
 		}
 		if (current.size() == 1) {
 			chunk.removeAttached(CraftComponents.FREEZE);
+			forgetFrozenChunk(level, chunk.getPos().toLong());
 			return;
 		}
 		LongOpenHashSet next = new LongOpenHashSet(current);
@@ -132,7 +146,24 @@ public final class CraftFreeze {
 		return out;
 	}
 
-	private static void markUsed(Level level) {
-		USED.put(level, Boolean.TRUE);
+	private static void rememberFrozenChunk(Level level, long chunkKey) {
+		if (level.isClientSide()) {
+			return;
+		}
+		FROZEN_CHUNKS.computeIfAbsent(level, unused -> new LongOpenHashSet()).add(chunkKey);
+	}
+
+	private static void forgetFrozenChunk(Level level, long chunkKey) {
+		if (level.isClientSide()) {
+			return;
+		}
+		LongOpenHashSet set = FROZEN_CHUNKS.get(level);
+		if (set == null) {
+			return;
+		}
+		set.remove(chunkKey);
+		if (set.isEmpty()) {
+			FROZEN_CHUNKS.remove(level);
+		}
 	}
 }

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "#bcs_furnishings:music_discs",
+  "result": {
+    "count": 5,
+    "id": "minecraft:diamond"
+  }
+}

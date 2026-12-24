@@ -43,7 +43,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.server.players.UserWhiteListEntry;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.component.ResolvableProfile;
 import org.jspecify.annotations.Nullable;
@@ -196,14 +195,18 @@ public final class PlayerSkinStore {
 		}
 	}
 
-	public static void startPreload(MinecraftServer minecraftServer, Collection<String> ballNames) {
+	public static void startPreload(
+			MinecraftServer minecraftServer,
+			List<NameAndId> whitelistSnapshot,
+			Collection<String> ballNames
+	) {
 		ExecutorService executor = preloadExecutor;
 		if (executor == null || executor.isShutdown()) {
 			return;
 		}
 		try {
 			executor.execute(() -> {
-				preloadWhitelist(minecraftServer);
+				preloadWhitelist(minecraftServer, whitelistSnapshot);
 				preloadNames(minecraftServer, ballNames);
 			});
 		} catch (RejectedExecutionException ignored) {
@@ -318,9 +321,8 @@ public final class PlayerSkinStore {
 		}
 	}
 
-	public static void preloadWhitelist(MinecraftServer minecraftServer) {
-		Collection<UserWhiteListEntry> entries = minecraftServer.getPlayerList().getWhiteList().getEntries();
-		if (entries.isEmpty()) {
+	public static void preloadWhitelist(MinecraftServer minecraftServer, List<NameAndId> whitelistSnapshot) {
+		if (whitelistSnapshot == null || whitelistSnapshot.isEmpty()) {
 			if (minecraftServer.isDedicatedServer()) {
 				BcsFurnishings.LOGGER.info("Whitelist is empty; skipping skin preload");
 			}
@@ -331,7 +333,7 @@ public final class PlayerSkinStore {
 		int failed = 0;
 		int deferred = 0;
 		int consecutiveFails = 0;
-		List<UserWhiteListEntry> list = new ArrayList<>(entries);
+		List<NameAndId> list = whitelistSnapshot;
 		for (int i = 0; i < list.size(); i++) {
 			if (Thread.currentThread().isInterrupted()) {
 				break;
@@ -340,8 +342,7 @@ public final class PlayerSkinStore {
 				deferred = list.size() - i;
 				break;
 			}
-			UserWhiteListEntry entry = list.get(i);
-			NameAndId named = entry.getUser();
+			NameAndId named = list.get(i);
 			if (named == null) {
 				failed++;
 				continue;

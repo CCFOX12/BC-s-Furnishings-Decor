@@ -26,7 +26,7 @@
 | Loom | 1.19.4，`net.fabricmc.fabric-loom-remap` |
 | 映射 | `loom.officialMojangMappings()` |
 | `mod_version` | **1.0.2+1.21.11**（二期 13 勾完之前不要改） |
-| `FashionShipping.VISIBLE` | **true**（24 件接在「玩偶二期」末尾；一期扭蛋 `WEIGHT_FASHION` 仍是 0） |
+| `FashionShipping.VISIBLE` | **true**（23 件接在「玩偶二期」末尾；一期扭蛋 `WEIGHT_FASHION` 仍是 0） |
 | 远程 | https://github.com/CCFOX12/BC-s-Furnishings-Decor |
 
 不要按 26.x 无混淆官方名写代码。不要把 Loader 升到 0.20。不要加 Cloth Config 当玩家前置。

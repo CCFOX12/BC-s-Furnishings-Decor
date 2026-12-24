@@ -30,20 +30,44 @@
           }
         ]
       }
+    },
+    "has_fashion": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#bcs_furnishings:fashion"
+          }
+        ]
+      }
+    },
+    "has_music_discs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#bcs_furnishings:music_discs"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "has_recycle_4",
       "has_recycle_8",
-      "has_group_photo"
+      "has_group_photo",
+      "has_fashion",
+      "has_music_discs"
     ]
   ],
   "rewards": {
     "recipes": [
       "bcs_furnishings:doll_recycle_4_diamonds",
       "bcs_furnishings:doll_recycle_8_diamonds",
-      "bcs_furnishings:group_photo_xd_to_netherite_ingot"
+      "bcs_furnishings:group_photo_xd_to_netherite_ingot",
+      "bcs_furnishings:fashion_recycle_5_diamonds",
+      "bcs_furnishings:music_disc_recycle_5_diamonds"
     ]
   }
 }

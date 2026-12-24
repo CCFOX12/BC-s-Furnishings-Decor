@@ -54,6 +54,13 @@ public final class FenceLeadManager {
 			if (hand == InteractionHand.OFF_HAND && !stack.is(Items.LEAD)) {
 				return InteractionResult.PASS;
 			}
+			boolean holdingLead = stack.is(Items.LEAD);
+			if (!holdingLead && !stack.isEmpty()) {
+				return InteractionResult.PASS;
+			}
+			if (!level.isClientSide() && PENDING.get(player.getUUID()) == null && !holdingLead) {
+				return InteractionResult.PASS;
+			}
 			if (!Leashable.leashableInArea(level, Vec3.atCenterOf(pos), leashable -> leashable.getLeashHolder() == player).isEmpty()) {
 				return InteractionResult.PASS;
 			}

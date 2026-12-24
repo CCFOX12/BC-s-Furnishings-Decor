@@ -15,6 +15,7 @@ public final class GachaClientHooks {
 		BlockEntityRenderers.register(GachaBlocks.MACHINE_ENTITY, context -> new GeoBlockRenderer<>(GachaBlocks.MACHINE_ENTITY));
 		BlockEntityRenderers.register(GachaBlocks.CHRISTMAS_MACHINE_ENTITY, context -> new ChristmasGachaMachineBlockRenderer<>());
 		BlockEntityRenderers.register(GachaBlocks.CHRISTMAS_CAPSULE_ENTITY, context -> new ChristmasGachaCapsuleBlockRenderer<>());
+		BlockEntityRenderers.register(GachaBlocks.CHOICE_GIFT_ENTITY, context -> new ChoiceGiftBlockRenderer<>());
 		ColorProviderRegistry.BLOCK.register(
 				(state, level, pos, tintIndex) -> tintIndex != 0 ? -1 : ARGB.opaque(state.getValue(GachaCapsuleBlock.COLOR).rgb()),
 				GachaBlocks.CAPSULE

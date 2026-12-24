@@ -71,6 +71,10 @@ public final class BcsFurnishingsJeiPlugin implements IModPlugin {
 				GachaBlocks.CHRISTMAS_CAPSULE_ITEM,
 				Component.translatable("jei.bcs_furnishings.christmas_gacha_capsule.info")
 		);
+		registration.addIngredientInfo(
+				GachaBlocks.CHOICE_GIFT_ITEM,
+				Component.translatable("jei.bcs_furnishings.choice_gift.info")
+		);
 		registration.addRecipes(OoCoinLootCategory.TYPE, List.of(
 				new OoCoinLootRecipe(
 						BcsFurnishings.id("jei/oo_coin_loot/fishing"),

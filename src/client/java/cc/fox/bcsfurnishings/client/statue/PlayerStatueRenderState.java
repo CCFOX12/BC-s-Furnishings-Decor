@@ -1,5 +1,6 @@
 package cc.fox.bcsfurnishings.client.statue;
 
+import cc.fox.bcsfurnishings.fashion.FashionModelItem;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -24,6 +25,7 @@ public class PlayerStatueRenderState extends BlockEntityRenderState {
 	public ItemStack feetArmor = ItemStack.EMPTY;
 	public @Nullable Type wornHeadType;
 	public @Nullable ResolvableProfile wornHeadProfile;
+	public @Nullable FashionModelItem headFashionModel;
 	public final ItemStackRenderState headItemState = new ItemStackRenderState();
 	public final ItemStackRenderState rightHandState = new ItemStackRenderState();
 	public final ItemStackRenderState leftHandState = new ItemStackRenderState();

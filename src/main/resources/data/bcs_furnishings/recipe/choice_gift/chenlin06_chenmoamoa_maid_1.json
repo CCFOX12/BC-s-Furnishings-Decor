@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:choice_gift",
+  "result": {
+    "id": "bcs_furnishings:chenlin06_chenmoamoa_maid_1",
+    "count": 1
+  }
+}

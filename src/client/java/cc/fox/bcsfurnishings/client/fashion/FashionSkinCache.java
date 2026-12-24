@@ -7,6 +7,7 @@ import cc.fox.bcsfurnishings.fashion.FashionKind;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.apace100.cosmetic_armor.CosmeticArmor;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -33,6 +35,7 @@ public final class FashionSkinCache {
 	private static final List<CacheEntry> PENDING_CLOSE = new ArrayList<>();
 	private static final Map<String, CacheEntry> CACHE = lru();
 	private static final Map<String, CacheEntry> CLOTHING = lru();
+	private static final Map<Identifier, Long> FAILED_UNTIL = new HashMap<>();
 
 	private FashionSkinCache() {
 	}
@@ -43,11 +46,16 @@ public final class FashionSkinCache {
 			return;
 		}
 		boolean slim = state.skin.model() == PlayerModelType.SLIM;
+		Identifier skinId = state.skin.body().texturePath();
+		if (isFailedCooldown(skinId)) {
+			return;
+		}
 		String key = cacheKey(state.skin, pieces);
 		CacheEntry cached = CACHE.get(key);
 		if (cached == null) {
 			NativeImage baked = FashionSkinComposer.bake(state.skin.body(), pieces, slim);
 			if (baked == null) {
+				markFailed(skinId);
 				return;
 			}
 			cached = register("fashion_baked/", "bcs fashion ", baked);
@@ -104,8 +112,29 @@ public final class FashionSkinCache {
 			entry.close();
 		}
 		CLOTHING.clear();
+		FAILED_UNTIL.clear();
 		tick();
 		FashionSkinComposer.clearFashionImages();
+	}
+
+	public static void invalidateTexture(Identifier textureId) {
+		FAILED_UNTIL.remove(textureId);
+	}
+
+	private static boolean isFailedCooldown(Identifier textureId) {
+		Long until = FAILED_UNTIL.get(textureId);
+		if (until == null) {
+			return false;
+		}
+		if (Util.getMillis() < until) {
+			return true;
+		}
+		FAILED_UNTIL.remove(textureId);
+		return false;
+	}
+
+	private static void markFailed(Identifier textureId) {
+		FAILED_UNTIL.put(textureId, Util.getMillis() + 10_000L);
 	}
 
 	private static CacheEntry register(String pathPrefix, String label, NativeImage baked) {

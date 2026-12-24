@@ -1,6 +1,8 @@
 package cc.fox.bcsfurnishings.client.statue;
 
+import cc.fox.bcsfurnishings.client.fashion.FashionHeadGeoRenderer;
 import cc.fox.bcsfurnishings.client.mixin.EntityRenderDispatcherAccessor;
+import cc.fox.bcsfurnishings.fashion.FashionModelItem;
 import cc.fox.bcsfurnishings.fashion.FashionTags;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlock;
 import cc.fox.bcsfurnishings.statue.PlayerStatueBlockEntity;
@@ -142,11 +144,16 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 		state.feetArmor = ItemStack.EMPTY;
 		state.wornHeadType = null;
 		state.wornHeadProfile = null;
+		state.headFashionModel = null;
 		state.headItemState.clear();
 		copyArmor(blockEntity, EquipmentSlot.CHEST, stack -> state.chestArmor = stack);
 		copyArmor(blockEntity, EquipmentSlot.LEGS, stack -> state.legsArmor = stack);
 		copyArmor(blockEntity, EquipmentSlot.FEET, stack -> state.feetArmor = stack);
 		ItemStack head = blockEntity.getEquipment(EquipmentSlot.HEAD);
+		if (head.getItem() instanceof FashionModelItem modelItem) {
+			state.headFashionModel = modelItem;
+			return;
+		}
 		if (head.is(FashionTags.ITEMS)) {
 			return;
 		}
@@ -285,13 +292,21 @@ public class PlayerStatueBlockRenderer implements BlockEntityRenderer<PlayerStat
 			SubmitNodeCollector collector,
 			StatuePlayerModel body
 	) {
-		if (state.wornHeadType == null && state.headItemState.isEmpty()) {
+		if (state.wornHeadType == null && state.headItemState.isEmpty() && state.headFashionModel == null) {
 			return;
 		}
 		poseStack.pushPose();
 		body.root().translateAndRotate(poseStack);
 		body.translateToHead(poseStack);
-		if (state.wornHeadType != null) {
+		if (state.headFashionModel != null) {
+			FashionHeadGeoRenderer.render(
+					state.headFashionModel,
+					poseStack,
+					collector,
+					state.lightCoords,
+					OverlayTexture.NO_OVERLAY
+			);
+		} else if (state.wornHeadType != null) {
 			poseStack.translate(0.0F, 0.0F, 0.0F);
 			poseStack.scale(1.1875F, -1.1875F, -1.1875F);
 			poseStack.translate(-0.5, 0.0, -0.5);

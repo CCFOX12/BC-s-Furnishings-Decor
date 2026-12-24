@@ -2,8 +2,10 @@ package cc.fox.bcsfurnishings.client.mixin;
 
 import cc.fox.bcsfurnishings.client.doll.DollClientData;
 import cc.fox.bcsfurnishings.client.fashion.FashionArmorVisibility;
+import cc.fox.bcsfurnishings.client.fashion.FashionHeadFeatureRenderer;
 import cc.fox.bcsfurnishings.client.fashion.FashionSkinCache;
 import cc.fox.bcsfurnishings.client.head.BallClientData;
+import cc.fox.bcsfurnishings.fashion.FashionModelItem;
 import cc.fox.bcsfurnishings.doll.DollTags;
 import cc.fox.bcsfurnishings.fashion.FashionTags;
 import cc.fox.bcsfurnishings.head.BallTags;
@@ -46,6 +48,7 @@ public class AvatarRendererMixin {
 		state.setData(DollClientData.HEAD_DOLL_TRANSFORM, null);
 		state.setData(BallClientData.HEAD_BALL_STATE, null);
 		state.setData(BallClientData.SIT_ON_CROWN, Boolean.FALSE);
+		state.setData(FashionHeadFeatureRenderer.HEAD_FASHION_MODEL, null);
 
 		ItemStack cosmetic = CosmeticArmor.getCosmeticArmor(entity, EquipmentSlot.HEAD);
 		ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
@@ -54,6 +57,10 @@ public class AvatarRendererMixin {
 			minecraft.getItemModelResolver().updateForLiving(dollState, cosmetic, ItemDisplayContext.HEAD, entity);
 			state.setData(DollClientData.HEAD_DOLL_STATE, dollState);
 			state.setData(DollClientData.HEAD_DOLL_TRANSFORM, DollClientData.headTransformFor(cosmetic));
+			state.headItem.clear();
+			state.wornHeadType = null;
+		} else if (cosmetic.getItem() instanceof FashionModelItem modelItem) {
+			state.setData(FashionHeadFeatureRenderer.HEAD_FASHION_MODEL, modelItem);
 			state.headItem.clear();
 			state.wornHeadType = null;
 		} else if (cosmetic.is(FashionTags.ITEMS)) {

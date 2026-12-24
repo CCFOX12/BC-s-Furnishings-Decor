@@ -2,11 +2,11 @@ package cc.fox.bcsfurnishings.plant;
 
 import cc.fox.bcsfurnishings.craft.CraftEnchantments;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -38,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public final class PlantFreeze {
-	private static final Map<Level, Boolean> USED = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Map<Level, LongOpenHashSet> FROZEN_CHUNKS = new ConcurrentHashMap<>();
 	private static final ThreadLocal<Harvest> HARVEST = new ThreadLocal<>();
 
 	private PlantFreeze() {
@@ -49,26 +50,38 @@ public final class PlantFreeze {
 		ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
 			LongOpenHashSet frozen = chunk.getAttached(PlantComponents.PLANT_FREEZE);
 			if (frozen != null && !frozen.isEmpty()) {
-				markUsed(world);
+				rememberFrozenChunk(world, chunk.getPos().toLong());
 			}
 		});
+		ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) ->
+				forgetFrozenChunk(world, chunk.getPos().toLong()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FROZEN_CHUNKS.clear());
 	}
 
 	public static boolean mightBeFrozen(Level level) {
-		return Boolean.TRUE.equals(USED.get(level));
+		return FROZEN_CHUNKS.containsKey(level);
+	}
+
+	public static boolean isChunkPossiblyFrozen(Level level, BlockPos pos) {
+		if (level.isClientSide()) {
+			return true;
+		}
+		LongOpenHashSet set = FROZEN_CHUNKS.get(level);
+		return set != null && set.contains(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
 	}
 
 	public static boolean isFrozen(LevelReader level, BlockPos pos) {
 		if (!(level instanceof Level world)) {
 			return false;
 		}
-		if (!world.isClientSide() && !mightBeFrozen(world)) {
+		if (!world.isClientSide() && !isChunkPossiblyFrozen(world, pos)) {
 			return false;
 		}
-		if (!world.isLoaded(pos)) {
+		ChunkAccess chunk = world.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (chunk == null) {
 			return false;
 		}
-		LongOpenHashSet frozen = world.getChunk(pos).getAttached(PlantComponents.PLANT_FREEZE);
+		LongOpenHashSet frozen = chunk.getAttached(PlantComponents.PLANT_FREEZE);
 		return frozen != null && frozen.contains(pos.asLong());
 	}
 
@@ -106,17 +119,17 @@ public final class PlantFreeze {
 		LongOpenHashSet next = current == null ? new LongOpenHashSet() : new LongOpenHashSet(current);
 		next.add(pos.asLong());
 		chunk.setAttached(PlantComponents.PLANT_FREEZE, next);
-		markUsed(level);
+		rememberFrozenChunk(level, chunk.getPos().toLong());
 	}
 
 	public static void unfreeze(Level level, BlockPos pos) {
-		if (!level.isClientSide() && !mightBeFrozen(level)) {
+		if (!level.isClientSide() && !isChunkPossiblyFrozen(level, pos)) {
 			return;
 		}
-		if (!level.isLoaded(pos)) {
+		ChunkAccess chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (chunk == null) {
 			return;
 		}
-		ChunkAccess chunk = level.getChunk(pos);
 		LongOpenHashSet current = chunk.getAttached(PlantComponents.PLANT_FREEZE);
 		if (current == null || current.isEmpty()) {
 			return;
@@ -127,6 +140,7 @@ public final class PlantFreeze {
 		}
 		if (current.size() == 1) {
 			chunk.removeAttached(PlantComponents.PLANT_FREEZE);
+			forgetFrozenChunk(level, chunk.getPos().toLong());
 			return;
 		}
 		LongOpenHashSet next = new LongOpenHashSet(current);
@@ -257,7 +271,7 @@ public final class PlantFreeze {
 				return List.of();
 			}
 		}
-		if (isFrozen(level, pos) && isSilkBladePlant(self)) {
+		if (isSilkBladePlant(self) && isFrozen(level, pos)) {
 			return List.of();
 		}
 		return null;
@@ -322,8 +336,25 @@ public final class PlantFreeze {
 		return false;
 	}
 
-	private static void markUsed(Level level) {
-		USED.put(level, Boolean.TRUE);
+	private static void rememberFrozenChunk(Level level, long chunkKey) {
+		if (level.isClientSide()) {
+			return;
+		}
+		FROZEN_CHUNKS.computeIfAbsent(level, unused -> new LongOpenHashSet()).add(chunkKey);
+	}
+
+	private static void forgetFrozenChunk(Level level, long chunkKey) {
+		if (level.isClientSide()) {
+			return;
+		}
+		LongOpenHashSet set = FROZEN_CHUNKS.get(level);
+		if (set == null) {
+			return;
+		}
+		set.remove(chunkKey);
+		if (set.isEmpty()) {
+			FROZEN_CHUNKS.remove(level);
+		}
 	}
 
 	private static final class Harvest {

@@ -27,15 +27,16 @@ public final class FashionItems {
 	public static void register() {
 		FashionAttachments.register();
 		PayloadTypeRegistry.playC2S().register(HideArmorPayload.TYPE, HideArmorPayload.STREAM_CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(HideArmorPayload.TYPE, (payload, context) ->
-				context.player().setAttached(FashionAttachments.HIDE_ARMOR, payload.hide()));
+		ServerPlayNetworking.registerGlobalReceiver(HideArmorPayload.TYPE, (payload, context) -> {
+			if (FashionAttachments.hideArmor(context.player()) == payload.hide()) {
+				return;
+			}
+			context.player().setAttached(FashionAttachments.HIDE_ARMOR, payload.hide());
+		});
 
 		for (FashionEntry entry : FashionCatalog.ENTRIES) {
-			if (entry.kind() != FashionKind.TEXTURE) {
-				continue;
-			}
 			ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, entry.identifier());
-			FashionItem item = Registry.register(BuiltInRegistries.ITEM, itemKey, new FashionItem(entry, new Item.Properties()
+			Item.Properties properties = new Item.Properties()
 					.setId(itemKey)
 					.stacksTo(64)
 					.component(DataComponents.EQUIPPABLE, Equippable.builder(entry.slot())
@@ -44,8 +45,12 @@ public final class FashionItems {
 							.setSwappable(false)
 							.setDamageOnHurt(false)
 							.build())
-					.component(DataComponents.LORE, COSMETIC_LORE)
-			));
+					.component(DataComponents.LORE, COSMETIC_LORE);
+			FashionItem item = switch (entry.kind()) {
+				case TEXTURE -> new FashionItem(entry, properties);
+				case MODEL -> new FashionModelItem(entry, properties);
+			};
+			Registry.register(BuiltInRegistries.ITEM, itemKey, item);
 			ITEMS.add(item);
 		}
 	}

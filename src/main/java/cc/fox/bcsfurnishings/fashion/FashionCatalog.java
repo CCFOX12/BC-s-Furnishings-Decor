@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class FashionCatalog {
 	public static final List<FashionEntry> ENTRIES = List.of(
-			head("christmas_hat_head", "head/christmas_hat"),
+			modelHead("christmas_hat_head", "model/christmas_hat_head"),
 			head("pinecone_head", "head/pinecone"),
 			head("red_berry_head", "head/red_berry"),
 			head("bell_head", "head/bell"),
@@ -16,8 +16,7 @@ public final class FashionCatalog {
 			top("dress_1_top", "wide/dress_1", "slim/dress_1", 6),
 			bottom("dress_1_bottom", "wide/dress_1", "slim/dress_1", 6),
 			shoes("dress_1_shoes", "wide/dress_1", "slim/dress_1", 6),
-			top("dress_2_top", "wide/dress_2", "slim/dress_2", 7),
-			bottom("dress_2_bottom", "wide/dress_2", "slim/dress_2", 7),
+			longTop("dress_2_top", "wide/dress_2", "slim/dress_2", 7),
 			shoes("dress_2_shoes", "wide/dress_2", "slim/dress_2", 7),
 			top("dress_3_top", "wide/dress_3", "slim/dress_3", 4),
 			bottom("dress_3_bottom", "wide/dress_3", "slim/dress_3", 4),
@@ -71,12 +70,29 @@ public final class FashionCatalog {
 		return texture(id, slot, fullSet, wideTexture, null, region, bootRows);
 	}
 
+	private static FashionEntry modelHead(String id, String texture) {
+		return new FashionEntry(
+				id,
+				FashionKind.MODEL,
+				EquipmentSlot.HEAD,
+				false,
+				texture,
+				null,
+				FashionRegion.HEAD,
+				FashionRegion.DEFAULT_BOOT_ROWS
+		);
+	}
+
 	private static FashionEntry head(String id, String texture) {
 		return texture(id, EquipmentSlot.HEAD, false, texture, null, FashionRegion.HEAD, FashionRegion.DEFAULT_BOOT_ROWS);
 	}
 
 	private static FashionEntry top(String id, String wide, String slim, int bootRows) {
 		return texture(id, EquipmentSlot.CHEST, false, wide, slim, FashionRegion.CHEST, bootRows);
+	}
+
+	private static FashionEntry longTop(String id, String wide, String slim, int bootRows) {
+		return texture(id, EquipmentSlot.CHEST, false, wide, slim, FashionRegion.LONG_TOP, bootRows);
 	}
 
 	private static FashionEntry bottom(String id, String wide, String slim, int bootRows) {

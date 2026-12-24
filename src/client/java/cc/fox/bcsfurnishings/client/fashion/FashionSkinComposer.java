@@ -50,7 +50,7 @@ public final class FashionSkinComposer {
 			return null;
 		}
 		NativeImage dest = new NativeImage(SKIN, SKIN, true);
-		if (!overlayPieces(dest, pieces, slim, false)) {
+		if (!overlayPieces(dest, pieces, slim, true)) {
 			dest.close();
 			return null;
 		}
@@ -104,7 +104,10 @@ public final class FashionSkinComposer {
 	}
 
 	private static @Nullable NativeImage openIdentifier(Identifier path) {
-		NativeImage fromPack = loadResource(path);
+		NativeImage fromPack = null;
+		if (!("minecraft".equals(path.getNamespace()) && path.getPath().startsWith("skins/"))) {
+			fromPack = loadResource(path);
+		}
 		if (fromPack != null) {
 			return normalizeOwned(fromPack);
 		}

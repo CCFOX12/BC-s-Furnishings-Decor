@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "bcs_furnishings:block/choice_gift" }
+  }
+}

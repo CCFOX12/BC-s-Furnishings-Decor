@@ -12,7 +12,7 @@ public record HeadGeneratorSetNamePayload(BlockPos pos, String name) implements 
 	public static final StreamCodec<RegistryFriendlyByteBuf, HeadGeneratorSetNamePayload> STREAM_CODEC = StreamCodec.composite(
 			BlockPos.STREAM_CODEC,
 			HeadGeneratorSetNamePayload::pos,
-			ByteBufCodecs.STRING_UTF8,
+			ByteBufCodecs.stringUtf8(64),
 			HeadGeneratorSetNamePayload::name,
 			HeadGeneratorSetNamePayload::new
 	);

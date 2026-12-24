@@ -62,6 +62,7 @@ public class FenceLeadKnotEntity extends BlockAttachedEntity {
 		super(type, level);
 		this.fastCheckTicks = this.random.nextInt(20);
 		this.clientVanillaCheckTicks = this.random.nextInt(10);
+		this.partnerAuditTicks = this.random.nextInt(100);
 	}
 
 	public FenceLeadKnotEntity(Level level, BlockPos blockPos) {
@@ -69,6 +70,7 @@ public class FenceLeadKnotEntity extends BlockAttachedEntity {
 		this.setPos(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 		this.fastCheckTicks = this.random.nextInt(20);
 		this.clientVanillaCheckTicks = this.random.nextInt(10);
+		this.partnerAuditTicks = this.random.nextInt(100);
 	}
 
 	@Override

@@ -43,6 +43,9 @@ public final class GachaBlocks {
 	public static ChristmasGachaCapsuleBlock CHRISTMAS_CAPSULE;
 	public static ChristmasGachaCapsuleItem CHRISTMAS_CAPSULE_ITEM;
 	public static BlockEntityType<ChristmasGachaCapsuleBlockEntity> CHRISTMAS_CAPSULE_ENTITY;
+	public static ChoiceGiftBlock CHOICE_GIFT;
+	public static ChoiceGiftItem CHOICE_GIFT_ITEM;
+	public static BlockEntityType<ChoiceGiftBlockEntity> CHOICE_GIFT_ENTITY;
 
 	private GachaBlocks() {
 	}
@@ -81,8 +84,8 @@ public final class GachaBlocks {
 				BlockBehaviour.Properties.of()
 						.setId(capsuleBlockKey)
 						.mapColor(state -> state.getValue(GachaCapsuleBlock.COLOR).mapColor())
-						.sound(SoundType.GLASS)
-						.strength(0.3F)
+						.sound(SoundType.WOOL)
+						.strength(0.2F)
 						.noOcclusion()
 						.noLootTable()
 						.pushReaction(PushReaction.DESTROY)
@@ -142,8 +145,8 @@ public final class GachaBlocks {
 				BlockBehaviour.Properties.of()
 						.setId(christmasCapsuleBlockKey)
 						.mapColor(state -> state.getValue(ChristmasGachaCapsuleBlock.STYLE).mapColor())
-						.sound(SoundType.GLASS)
-						.strength(0.3F)
+						.sound(SoundType.WOOL)
+						.strength(0.2F)
 						.noOcclusion()
 						.noLootTable()
 						.pushReaction(PushReaction.DESTROY)
@@ -167,6 +170,33 @@ public final class GachaBlocks {
 				FabricBlockEntityTypeBuilder.create(ChristmasGachaCapsuleBlockEntity::new, CHRISTMAS_CAPSULE).build()
 		);
 
+		ResourceKey<Block> choiceGiftBlockKey = ResourceKey.create(Registries.BLOCK, BcsFurnishings.id("choice_gift"));
+		CHOICE_GIFT = Registry.register(BuiltInRegistries.BLOCK, choiceGiftBlockKey, new ChoiceGiftBlock(
+				BlockBehaviour.Properties.of()
+						.setId(choiceGiftBlockKey)
+						.mapColor(MapColor.COLOR_BLACK)
+						.sound(SoundType.WOOL)
+						.strength(0.2F)
+						.noOcclusion()
+						.pushReaction(PushReaction.DESTROY)
+						.isSuffocating((state, getter, pos) -> false)
+						.isViewBlocking((state, getter, pos) -> false)
+		));
+		ResourceKey<Item> choiceGiftItemKey = ResourceKey.create(Registries.ITEM, BcsFurnishings.id("choice_gift"));
+		CHOICE_GIFT_ITEM = Registry.register(BuiltInRegistries.ITEM, choiceGiftItemKey, new ChoiceGiftItem(
+				CHOICE_GIFT,
+				new Item.Properties()
+						.setId(choiceGiftItemKey)
+						.useBlockDescriptionPrefix()
+						.stacksTo(64)
+						.component(DataComponents.LORE, grayLore("tooltip.bcs_furnishings.choice_gift"))
+		));
+		CHOICE_GIFT_ENTITY = Registry.register(
+				BuiltInRegistries.BLOCK_ENTITY_TYPE,
+				BcsFurnishings.id("choice_gift"),
+				FabricBlockEntityTypeBuilder.create(ChoiceGiftBlockEntity::new, CHOICE_GIFT).build()
+		);
+
 		ItemGroupEvents.modifyEntriesEvent(HeadGeneratorBlocks.TAB_KEY).register(entries -> {
 			entries.accept(MACHINE_ITEM);
 			entries.accept(TICKET);
@@ -177,6 +207,7 @@ public final class GachaBlocks {
 			for (ChristmasGachaCapsuleStyle style : ChristmasGachaCapsuleStyle.values()) {
 				entries.accept(christmasCapsuleStack(style));
 			}
+			entries.accept(CHOICE_GIFT_ITEM);
 		});
 
 		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {

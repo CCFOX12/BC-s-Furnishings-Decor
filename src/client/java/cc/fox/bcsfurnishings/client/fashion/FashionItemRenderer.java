@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3fc;
 
 /**
- * Orthogonal inventory / hand / drop icon. Four PlayerModel instances freeze
+ * Orthogonal inventory / hand / drop icon. Five PlayerModel instances freeze
  * {@link ModelPart#visible} because {@code SubmitNodeCollector.submitModelPart}
  * stores the part reference and draws later.
  *
@@ -40,23 +40,28 @@ public final class FashionItemRenderer implements SpecialModelRenderer<ItemStack
 	private static final float PIXEL = 1.0F / 16.0F;
 	private final PlayerModel headModel;
 	private final PlayerModel chestModel;
+	private final PlayerModel longTopModel;
 	private final PlayerModel legsModel;
 	private final PlayerModel feetModel;
 	private final FramedPose headPose;
 	private final FramedPose chestPose;
+	private final FramedPose[] longTopPoses;
 	private final FramedPose[] legsPoses;
 	private final FramedPose[] feetPoses;
 
 	public FashionItemRenderer(EntityModelSet models) {
 		this.headModel = bake(models, FashionRegion.HEAD);
 		this.chestModel = bake(models, FashionRegion.CHEST);
+		this.longTopModel = bake(models, FashionRegion.LONG_TOP);
 		this.legsModel = bake(models, FashionRegion.LEGS);
 		this.feetModel = bake(models, FashionRegion.FEET);
 		this.headPose = frame(this.headModel, FashionRegion.HEAD, FashionRegion.DEFAULT_BOOT_ROWS);
 		this.chestPose = frame(this.chestModel, FashionRegion.CHEST, FashionRegion.DEFAULT_BOOT_ROWS);
+		this.longTopPoses = new FramedPose[12];
 		this.legsPoses = new FramedPose[12];
 		this.feetPoses = new FramedPose[12];
 		for (int boot = 1; boot <= 11; boot++) {
+			this.longTopPoses[boot] = frame(this.longTopModel, FashionRegion.LONG_TOP, boot);
 			this.legsPoses[boot] = frame(this.legsModel, FashionRegion.LEGS, boot);
 			this.feetPoses[boot] = frame(this.feetModel, FashionRegion.FEET, boot);
 		}
@@ -115,6 +120,7 @@ public final class FashionItemRenderer implements SpecialModelRenderer<ItemStack
 		PoseStack pose = new PoseStack();
 		emitExtents(pose, this.headModel, this.headPose, FashionRegion.HEAD, output);
 		emitExtents(pose, this.chestModel, this.chestPose, FashionRegion.CHEST, output);
+		emitExtents(pose, this.longTopModel, this.longTopPoses[FashionRegion.DEFAULT_BOOT_ROWS], FashionRegion.LONG_TOP, output);
 		emitExtents(pose, this.legsModel, this.legsPoses[FashionRegion.DEFAULT_BOOT_ROWS], FashionRegion.LEGS, output);
 		emitExtents(pose, this.feetModel, this.feetPoses[FashionRegion.DEFAULT_BOOT_ROWS], FashionRegion.FEET, output);
 	}
@@ -145,6 +151,7 @@ public final class FashionItemRenderer implements SpecialModelRenderer<ItemStack
 		return switch (region) {
 			case HEAD -> this.headModel;
 			case CHEST, FULL_BODY, ALL -> this.chestModel;
+			case LONG_TOP -> this.longTopModel;
 			case FEET -> this.feetModel;
 			case LEGS -> this.legsModel;
 		};
@@ -155,6 +162,7 @@ public final class FashionItemRenderer implements SpecialModelRenderer<ItemStack
 		return switch (entry.region()) {
 			case HEAD -> this.headPose;
 			case CHEST, FULL_BODY, ALL -> this.chestPose;
+			case LONG_TOP -> this.longTopPoses[boot];
 			case LEGS -> this.legsPoses[boot];
 			case FEET -> this.feetPoses[boot];
 		};
@@ -191,6 +199,18 @@ public final class FashionItemRenderer implements SpecialModelRenderer<ItemStack
 				model.leftArm.visible = true;
 				model.leftSleeve.visible = true;
 			}
+			case LONG_TOP -> {
+				model.body.visible = true;
+				model.jacket.visible = true;
+				model.rightArm.visible = true;
+				model.rightSleeve.visible = true;
+				model.leftArm.visible = true;
+				model.leftSleeve.visible = true;
+				model.rightLeg.visible = true;
+				model.rightPants.visible = true;
+				model.leftLeg.visible = true;
+				model.leftPants.visible = true;
+			}
 			case LEGS, FEET -> {
 				model.rightLeg.visible = true;
 				model.rightPants.visible = true;
@@ -225,6 +245,8 @@ public final class FashionItemRenderer implements SpecialModelRenderer<ItemStack
 			bounds.maxY = Math.min(bounds.maxY, bounds.minY + Math.max(PIXEL, (12.0F - bootRows) * PIXEL));
 		} else if (region == FashionRegion.FEET) {
 			bounds.minY = Math.max(bounds.minY, bounds.maxY - Math.max(PIXEL, bootRows * PIXEL));
+		} else if (region == FashionRegion.LONG_TOP) {
+			bounds.maxY = Math.min(bounds.maxY, bounds.maxY - Math.max(0.0F, bootRows * PIXEL));
 		}
 		return bounds;
 	}
@@ -234,6 +256,9 @@ public final class FashionItemRenderer implements SpecialModelRenderer<ItemStack
 			case HEAD -> new ModelPart[]{model.head};
 			case CHEST, FULL_BODY, ALL -> new ModelPart[]{
 					model.body, model.rightArm, model.leftArm
+			};
+			case LONG_TOP -> new ModelPart[]{
+					model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg
 			};
 			case LEGS, FEET -> new ModelPart[]{
 					model.rightLeg, model.leftLeg

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bcs_furnishings:choice_gift",
+  "result": {
+    "id": "bcs_furnishings:music_disc_stars_and_stripes_forever",
+    "count": 1
+  }
+}
